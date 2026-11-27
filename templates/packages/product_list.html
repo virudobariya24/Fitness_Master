@@ -517,18 +517,9 @@
   </div>
 
   <!-- =========================================================================
-       FOOTER
+       USER PANEL FOOTER
        ========================================================================= -->
-  <footer class="bg-white border-t border-slate-200 py-4 text-center text-slate-500 text-xs mt-auto">
-    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div>&copy; 2026 <strong>Fitness Master</strong>. All rights reserved.</div>
-      <div class="d-flex gap-3">
-        <a href="{% url 'packages_cards' %}?portal=user" class="text-slate-500 text-decoration-none hover:text-sky-600">Gym Packages</a>
-        <a href="{% url 'product_list' %}" class="text-sky-600 text-decoration-none font-semibold">Store Catalog</a>
-        <a href="{% url 'contact_us' %}" class="text-slate-500 text-decoration-none hover:text-sky-600">Help Desk</a>
-      </div>
-    </div>
-  </footer>
+  {% include 'includes/user_footer.html' %}
 
 </div>
 
