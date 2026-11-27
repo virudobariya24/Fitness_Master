@@ -10,6 +10,8 @@
   tailwind.config = {
     corePlugins: {
       preflight: false,
+      container: false,
+      visibility: false,
     },
     theme: {
       extend: {
@@ -30,6 +32,23 @@
 </script>
 
 <style>
+  /* =========================================================================
+     FIX: PREVENT TAILWIND CSS FROM HIDING BOOTSTRAP NAVBAR COLLAPSE
+     ========================================================================= */
+  .navbar-collapse,
+  .navbar-collapse.collapse,
+  .navbar-expand-lg .navbar-collapse {
+    visibility: visible !important;
+  }
+  @media (max-width: 991.98px) {
+    .navbar-collapse.collapse:not(.show) {
+      display: none !important;
+    }
+    .navbar-collapse.collapse.show {
+      display: block !important;
+      visibility: visible !important;
+    }
+  }
   /* Custom product card animations & styling */
   .product-card {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
