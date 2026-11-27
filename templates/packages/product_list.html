@@ -142,14 +142,14 @@
         </ul>
 
         <!-- Right Side Auth / Profile Controls -->
-        <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 border-top border-lg-0">
+        <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
           {% if request.session.is_user_authenticated %}
             <div class="dropdown">
-              <button class="btn btn-light border bg-white rounded-pill px-3 py-1.5 d-flex align-items-center gap-2 shadow-sm dropdown-toggle text-dark fw-bold" type="button" id="storeUserDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 13px;">
+              <button class="user-profile-pill dropdown-toggle" type="button" id="storeUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 11px;">
                   {{ request.session.user_username|slice:":2"|upper }}
                 </div>
-                <span class="text-truncate" style="max-width: 140px;">{{ request.session.user_username }}</span>
+                <span class="text-truncate" style="max-width: 130px;">{{ request.session.user_username }}</span>
               </button>
 
               <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" aria-labelledby="storeUserDropdown" style="min-width: 240px; border: 1px solid #e2e8f0 !important;">
