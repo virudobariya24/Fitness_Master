@@ -184,3 +184,38 @@ class Order(models.Model):
     def __str__(self):
         return f"Order #{self.order_number} - {self.user.username} ({self.package_title})"
 
+
+class Product_details(models.Model):
+    """
+    Task (1): Product_details model with:
+    - product: Product title/name (e.g. Optimum Whey Protein, Adjustable Dumbbells)
+    - detail: Detailed specifications, description, and features
+    - price: Product price in Indian Rupees (₹)
+    """
+    product = models.CharField(
+        max_length=200,
+        verbose_name="Product Name",
+        help_text="Name of the fitness gear, supplement, or merchandise"
+    )
+    detail = models.TextField(
+        verbose_name="Product Details",
+        help_text="Detailed description and specifications of the product"
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        verbose_name="Price (₹)",
+        help_text="Product price in Indian Rupees"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Added Date")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Last Updated")
+
+    class Meta:
+        verbose_name = "Product Detail"
+        verbose_name_plural = "Product Details"
+        ordering = ['-id']
+
+    def __str__(self):
+        return f"{self.product} (₹{self.price})"
+
+

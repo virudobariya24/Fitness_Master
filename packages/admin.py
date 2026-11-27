@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Packages, Order
+from .models import Packages, Order, Product_details
 
 
 @admin.register(Packages)
@@ -23,4 +23,13 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ('status', 'payment_status', 'payment_method', 'booking_date')
     search_fields = ('order_number', 'user__username', 'user__email', 'package_title', 'razorpay_payment_id', 'razorpay_order_id')
     ordering = ('-booking_date',)
+
+
+@admin.register(Product_details)
+class ProductDetailsAdmin(admin.ModelAdmin):
+    list_display = ('id', 'product', 'price', 'created_at', 'updated_at')
+    search_fields = ('product', 'detail')
+    list_filter = ('created_at',)
+    ordering = ('-id',)
+
 

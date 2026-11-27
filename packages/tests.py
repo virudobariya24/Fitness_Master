@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
 from accounts.models import User
-from packages.models import Packages, Order
+from packages.models import Packages, Order, Product_details
 
 AdminModel = get_user_model()
 
@@ -421,3 +421,66 @@ class BookNowButtonVisibilityAndOrderFlowTests(TestCase):
         self.assertContains(resp, "CrossFit Champion")
         self.assertContains(resp, "Online (Razorpay)")
         self.assertContains(resp, "pay_live_confirm_123")
+
+
+class ProductDetailsModelAndListViewTests(TestCase):
+    """
+    Task (1), (2), (3) Tests:
+    (1) Create the Product_details model with product, detail, price fields.
+    (2) Fetch and display all products from the Product_details model using cards.
+    (3) Style the product list using Bootstrap grid layout.
+    """
+    def setUp(self):
+        self.client = Client()
+        self.p1 = Product_details.objects.create(
+            product="Optimum Nutrition Gold Standard Whey 2kg",
+            detail="Ultra-filtered whey isolate with 24g protein and 5.5g BCAAs.",
+            price=4299.00
+        )
+        self.p2 = Product_details.objects.create(
+            product="IronPro Adjustable Dumbbells Pair",
+            detail="Quick-dial resistance mechanism from 2.5kg to 24kg per dumbbell.",
+            price=8999.00
+        )
+
+    def test_product_details_model_fields(self):
+        """Task (1): Product_details model contains product, detail, and price fields"""
+        prod = Product_details.objects.get(product="Optimum Nutrition Gold Standard Whey 2kg")
+        self.assertEqual(prod.product, "Optimum Nutrition Gold Standard Whey 2kg")
+        self.assertIn("24g protein", prod.detail)
+        self.assertEqual(float(prod.price), 4299.00)
+        self.assertEqual(str(prod), "Optimum Nutrition Gold Standard Whey 2kg (₹4299.00)")
+
+    def test_product_list_view_renders_cards_in_bootstrap_grid(self):
+        """Task (2) & (3): View fetches and displays all products using cards in a Bootstrap grid layout"""
+        url = reverse('product_list')
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+
+        # Verify product names, details, and price in rendered HTML
+        self.assertContains(resp, "Optimum Nutrition Gold Standard Whey 2kg")
+        self.assertContains(resp, "Ultra-filtered whey isolate with 24g protein")
+        self.assertContains(resp, "4299")
+        self.assertContains(resp, "IronPro Adjustable Dumbbells Pair")
+        self.assertContains(resp, "8999")
+
+        # Verify Bootstrap grid layout classes
+        self.assertContains(resp, "row g-4")
+        self.assertContains(resp, "col-12 col-sm-6 col-lg-4 col-xl-3")
+
+        # Verify Tailwind CSS script and cards
+        self.assertContains(resp, "cdn.tailwindcss.com")
+        self.assertContains(resp, "product-card")
+
+    def test_product_list_search_and_sorting(self):
+        """Search query filters products by title and description, and sorting works"""
+        url = reverse('product_list')
+        resp_search = self.client.get(url, {'q': 'Dumbbell'})
+        self.assertEqual(resp_search.status_code, 200)
+        self.assertContains(resp_search, "IronPro Adjustable Dumbbells Pair")
+        self.assertNotContains(resp_search, "Optimum Nutrition Gold Standard Whey 2kg")
+
+        resp_sort = self.client.get(url, {'sort': 'price_high'})
+        self.assertEqual(resp_sort.status_code, 200)
+        self.assertContains(resp_sort, "8999")
+

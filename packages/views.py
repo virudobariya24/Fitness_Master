@@ -7,10 +7,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponseBadRequest
-from django.db.models import Avg, Sum
+from django.db.models import Avg, Sum, Q
 from django.contrib.auth import get_user_model
 from accounts.models import User, ContactMessage
-from .models import Packages, Order
+from .models import Packages, Order, Product_details
 from .forms import PackageForm
 
 AdminModel = get_user_model()
@@ -115,6 +115,50 @@ def packages_cards_view(request):
         'form': form,
         'is_user_page': is_user_portal,
     })
+
+
+def product_list_view(request):
+    """
+    Task (2) & (3): Fetch and display all products from the Product_details model using cards.
+    - Retrieves product, detail, and price fields from the Product_details model.
+    - Styled with Bootstrap grid layout (col-12 col-sm-6 col-lg-4 col-xl-3).
+    - Fully responsive for all devices with Tailwind CSS accents and interactive JS features.
+    """
+    search_query = request.GET.get('q', '').strip()
+    sort_option = request.GET.get('sort', '').strip()
+
+    products = Product_details.objects.all()
+
+    if search_query:
+        products = products.filter(
+            Q(product__icontains=search_query) | Q(detail__icontains=search_query)
+        )
+
+    if sort_option == 'price_low':
+        products = products.order_by('price')
+    elif sort_option == 'price_high':
+        products = products.order_by('-price')
+    elif sort_option == 'name':
+        products = products.order_by('product')
+    else:
+        products = products.order_by('-id')
+
+    total_products = Product_details.objects.count()
+    displayed_count = products.count()
+
+    is_user_portal = bool(
+        request.session.get('is_user_authenticated') or request.GET.get('portal') == 'user'
+    )
+
+    return render(request, 'packages/product_list.html', {
+        'products': products,
+        'total_products': total_products,
+        'displayed_count': displayed_count,
+        'search_query': search_query,
+        'sort_option': sort_option,
+        'is_user_page': is_user_portal,
+    })
+
 
 
 def package_detail_view(request, pk):

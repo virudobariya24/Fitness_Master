@@ -431,6 +431,12 @@
         </a>
       </li>
       <li class="nav-item">
+        <a href="{% url 'product_list' %}" class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}" title="Fitness Store &amp; Products">
+          <i class="bi bi-bag-check"></i>
+          <span class="nav-label">Store &amp; Products</span>
+        </a>
+      </li>
+      <li class="nav-item">
         <a href="{% url 'admin_orders' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_orders' %}active{% endif %}" title="Package Orders">
           <i class="bi bi-receipt"></i>
           <span class="nav-label">Package Orders</span>
@@ -484,6 +490,11 @@
         <li class="nav-item">
           <a href="{% url 'packages_list' %}" class="nav-link {% if request.resolver_match.url_name == 'packages_list' or request.resolver_match.url_name == 'package_edit' or request.resolver_match.url_name == 'packages_cards' %}active{% endif %}">
             <i class="bi bi-box-seam"></i> Packages Management
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="{% url 'product_list' %}" class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+            <i class="bi bi-bag-check"></i> Store &amp; Products
           </a>
         </li>
         <li class="nav-item">
