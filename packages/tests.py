@@ -484,3 +484,72 @@ class ProductDetailsModelAndListViewTests(TestCase):
         self.assertEqual(resp_sort.status_code, 200)
         self.assertContains(resp_sort, "8999")
 
+    def test_product_list_links_each_product_to_detail_view(self):
+        """Task (1): Link each product to a detail view page"""
+        url = reverse('product_list')
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        p1_detail_url = reverse('product_detail', args=[self.p1.id])
+        p2_detail_url = reverse('product_detail', args=[self.p2.id])
+        self.assertContains(resp, p1_detail_url)
+        self.assertContains(resp, p2_detail_url)
+
+
+class ProductDetailViewTests(TestCase):
+    """
+    Task (1), (2), (3) Tests for Product Detail View:
+    (1) Displays full info: title, description, price, stock, SKU, etc.
+    (2) Created the product details view and template.
+    (3) Added a 'Back to Products' link in the detail page.
+    """
+    def setUp(self):
+        self.client = Client()
+        self.product = Product_details.objects.create(
+            product="ProElite BCAA Recovery Matrix 500g",
+            detail="Advanced branched chain amino acids 2:1:1 ratio with coconut water electrolytes.",
+            price=2199.00,
+            stock=35
+        )
+
+    def test_product_detail_view_renders_successfully(self):
+        """Task (2): View and template render with status 200"""
+        url = reverse('product_detail', args=[self.product.id])
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, 'packages/product_detail.html')
+
+    def test_product_detail_displays_full_info(self):
+        """Task (1): Displays title, description, price, stock, SKU, etc."""
+        url = reverse('product_detail', args=[self.product.id])
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+
+        # Title
+        self.assertContains(resp, "ProElite BCAA Recovery Matrix 500g")
+        # Description
+        self.assertContains(resp, "Advanced branched chain amino acids")
+        # Price
+        self.assertContains(resp, "2199")
+        # Stock
+        self.assertContains(resp, "35 units available in inventory")
+        # SKU
+        self.assertContains(resp, self.product.sku)
+        # In stock badge
+        self.assertContains(resp, "In Stock &amp; Ready to Ship")
+
+    def test_product_detail_contains_back_to_products_link(self):
+        """Task (3): Contains prominent 'Back to Products' links pointing to product_list"""
+        url = reverse('product_detail', args=[self.product.id])
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        products_url = reverse('product_list')
+        self.assertContains(resp, f'href="{products_url}"')
+        self.assertContains(resp, "Back to Products")
+
+    def test_product_detail_404_for_nonexistent_product(self):
+        """404 returned when product does not exist"""
+        url = reverse('product_detail', args=[999999])
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 404)
+
+

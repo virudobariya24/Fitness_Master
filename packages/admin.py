@@ -27,7 +27,8 @@ class OrderAdmin(admin.ModelAdmin):
 
 @admin.register(Product_details)
 class ProductDetailsAdmin(admin.ModelAdmin):
-    list_display = ('id', 'product', 'price', 'created_at', 'updated_at')
+    list_display = ('id', 'product', 'price', 'stock', 'created_at', 'updated_at')
+    list_editable = ('price', 'stock')
     search_fields = ('product', 'detail')
     list_filter = ('created_at',)
     ordering = ('-id',)

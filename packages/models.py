@@ -207,6 +207,11 @@ class Product_details(models.Model):
         verbose_name="Price (₹)",
         help_text="Product price in Indian Rupees"
     )
+    stock = models.PositiveIntegerField(
+        default=25,
+        verbose_name="Available Stock",
+        help_text="Current available units in inventory"
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Added Date")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Last Updated")
 
@@ -217,5 +222,24 @@ class Product_details(models.Model):
 
     def __str__(self):
         return f"{self.product} (₹{self.price})"
+
+    @property
+    def sku(self):
+        return f"FM-PRD-{self.id:04d}"
+
+    @property
+    def in_stock(self):
+        return self.stock > 0
+
+    @property
+    def category(self):
+        p_lower = self.product.lower()
+        if any(w in p_lower for w in ['protein', 'powder', 'nutrition', 'whey', 'nitro', 'isolate']):
+            return 'Sports Nutrition'
+        elif any(w in p_lower for w in ['dumbbell', 'barbell', 'weight', 'olympic', 'lifting']):
+            return 'Gym Equipment'
+        elif any(w in p_lower for w in ['tracker', 'band', 'watch', 'mat', 'shaker', 'bottle']):
+            return 'Fitness Accessories'
+        return 'Fitness Gear'
 
 

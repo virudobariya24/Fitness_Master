@@ -160,6 +160,30 @@ def product_list_view(request):
     })
 
 
+def product_detail_view(request, pk):
+    """
+    Task (1), (2), (3):
+    (1) Link each product to a detail view page with full info: title, description, price, stock, etc.
+    (2) Create the product details view and template.
+    (3) Add a 'Back to Products' link in the detail page.
+    """
+    product = get_object_or_404(Product_details, pk=pk)
+    
+    # Related products from store catalog (excluding current product)
+    related_products = Product_details.objects.exclude(pk=product.pk).order_by('-id')[:4]
+
+    is_user_portal = bool(
+        request.session.get('is_user_authenticated') or request.GET.get('portal') == 'user'
+    )
+
+    return render(request, 'packages/product_detail.html', {
+        'product': product,
+        'related_products': related_products,
+        'is_user_page': is_user_portal,
+        'page_title': f"{product.product} | Fitness Master Store",
+    })
+
+
 
 def package_detail_view(request, pk):
     """

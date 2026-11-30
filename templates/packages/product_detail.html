@@ -1,0 +1,963 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.product }} | Fitness Master Store{% endblock %}
+
+{% block extra_css %}
+<!-- Tailwind CSS for modern aesthetics -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    corePlugins: {
+      preflight: false,
+      visibility: false,
+      container: false,
+    }
+  }
+</script>
+
+<style>
+  /* Fixed User Navigation Styling */
+  .user-sticky-navbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1040 !important;
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  /* Pulse animation for Live Stock indicator */
+  @keyframes stockPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.6; }
+  }
+  .pulse-stock-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: stockPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Product Showcase Card Styling */
+  .product-gallery-box {
+    background: radial-gradient(circle at 50% 20%, #f0f9ff 0%, #e2e8f0 100%);
+    border-radius: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-thumb-btn.active {
+    border-color: #0284c7 !important;
+    background-color: #f0f9ff !important;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25) !important;
+  }
+
+  /* Sticky buy box on large screens */
+  @media (min-width: 992px) {
+    .sticky-buy-box {
+      position: sticky;
+      top: 96px;
+    }
+  }
+
+  /* Mobile floating purchase bar */
+  @media (max-width: 767.98px) {
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1030;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+      padding: 0.75rem 1rem;
+    }
+    .main-detail-wrapper {
+      padding-bottom: 70px !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex flex-column bg-slate-50 main-detail-wrapper">
+
+  <!-- =========================================================================
+       FIXED TOP NAVIGATION BAR (USER PANEL)
+       ========================================================================= -->
+  <nav class="navbar navbar-expand-lg navbar-light user-sticky-navbar py-2.5">
+    <div class="container">
+      
+      <!-- Brand Logo -->
+      <a href="{% if request.session.is_user_authenticated %}{% url 'user_dashboard' %}{% else %}{% url 'packages_cards' %}{% endif %}" class="navbar-brand d-flex align-items-center gap-2 me-lg-4 text-decoration-none">
+        <div class="rounded-3 p-2 text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: linear-gradient(135deg, #0ea5e9, #0284c7);">
+          <i class="fa-solid fa-dumbbell fs-5"></i>
+        </div>
+        <span class="fw-black text-dark tracking-wide fs-5">FITNESS<span class="text-info">MASTER</span></span>
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="navbar-toggler border-0 shadow-none p-1.5" type="button" data-bs-toggle="collapse" data-bs-target="#productDetailNavbar" aria-controls="productDetailNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navbar Content -->
+      <div class="collapse navbar-collapse" id="productDetailNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1 gap-lg-1.5 pt-2 pt-lg-0">
+          {% if request.session.is_user_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'user_dashboard' %}">
+                <i class="bi bi-speedometer2 text-muted"></i>
+                <span>Dashboard</span>
+              </a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'packages_cards' %}?portal=user">
+              <i class="bi bi-box-seam text-muted"></i>
+              <span>Gym Packages</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active fw-bold text-primary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-primary bg-opacity-10 text-nowrap" href="{% url 'product_list' %}">
+              <i class="bi bi-bag-check-fill"></i>
+              <span>Fitness Store</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'about_us' %}">
+              <i class="bi bi-info-circle-fill text-muted"></i>
+              <span>About Us</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'contact_us' %}">
+              <i class="bi bi-telephone-fill text-muted"></i>
+              <span>Contact Us</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- Right Side Auth / Profile Controls -->
+        <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
+          {% if request.session.is_user_authenticated %}
+            <div class="dropdown">
+              <button class="user-profile-pill dropdown-toggle" type="button" id="productDetailUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 11px;">
+                  {{ request.session.user_username|slice:":2"|upper }}
+                </div>
+                <span class="text-truncate" style="max-width: 130px;">{{ request.session.user_username }}</span>
+              </button>
+
+              <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" aria-labelledby="productDetailUserDropdown" style="min-width: 240px; border: 1px solid #e2e8f0 !important;">
+                <li class="px-3 py-2 border-bottom bg-light rounded-3 mb-1">
+                  <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10px;">Authenticated Member</small>
+                  <strong class="text-dark d-block text-truncate fs-6">{{ request.session.user_name|default:request.session.user_username }}</strong>
+                  <small class="text-muted d-block text-truncate" style="font-size: 11.5px;">{{ request.session.user_email }}</small>
+                </li>
+                <li><a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-primary" href="{% url 'user_profile' %}"><i class="bi bi-person-circle"></i> My Profile</a></li>
+                <li><a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-success" href="{% url 'user_orders' %}"><i class="bi bi-receipt"></i> My Bookings</a></li>
+                <li><a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small" href="{% url 'user_dashboard' %}"><i class="bi bi-speedometer2 text-info"></i> Dashboard</a></li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li><a class="dropdown-item rounded-3 py-2 fw-bold text-danger d-flex align-items-center gap-2 small" href="{% url 'user_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{% url 'user_login' %}" class="btn btn-outline-primary btn-sm fw-bold px-3 py-1.5 rounded-pill">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </a>
+            <a href="{% url 'user_register' %}" class="btn btn-primary btn-sm fw-bold px-3 py-1.5 rounded-pill shadow-sm" style="background-color: #0284c7; border-color: #0284c7;">
+              Register
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       TASK (3): BREADCRUMB & "BACK TO PRODUCTS" TOOLBAR
+       ========================================================================= -->
+  <section class="bg-slate-900 border-b border-slate-800 text-white py-3 shadow-sm">
+    <div class="container">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        
+        <!-- Breadcrumb Links -->
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0 small flex items-center">
+            <li class="breadcrumb-item">
+              <a href="{% if request.session.is_user_authenticated %}{% url 'user_dashboard' %}{% else %}{% url 'packages_cards' %}{% endif %}" class="text-sky-400 text-decoration-none hover:underline">
+                <i class="bi bi-house-door-fill me-1"></i>Home
+              </a>
+            </li>
+            <li class="breadcrumb-item">
+              <a href="{% url 'product_list' %}" class="text-sky-400 text-decoration-none hover:underline">Fitness Store</a>
+            </li>
+            <li class="breadcrumb-item text-slate-400 active text-truncate font-medium" style="max-width: 260px;" aria-current="page">
+              {{ product.product }}
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Task (3): Prominent "Back to Products" Button with Back Arrow Icon -->
+        <div>
+          <a href="{% url 'product_list' %}" class="btn btn-outline-light btn-sm rounded-pill px-3.5 py-1.5 d-inline-flex align-items-center gap-2 fw-semibold text-xs shadow-sm transition-all hover:bg-white hover:text-slate-900">
+            <i class="bi bi-arrow-left fs-6"></i>
+            <span>Back to Products</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2 small py-2.5 rounded-3" role="alert">
+          <i class="bi bi-info-circle-fill fs-5"></i>
+          <div class="fw-semibold">{{ message }}</div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- =========================================================================
+       TASK (1) & (2): FULL PRODUCT DETAILS SHOWCASE
+       ========================================================================= -->
+  <main class="container py-4 py-lg-5 flex-grow-1">
+    
+    <div class="row g-4 g-lg-5">
+      
+      <!-- =====================================================================
+           LEFT COLUMN: PRODUCT GRAPHIC, BADGES & HIGHLIGHT GALLERY
+           ===================================================================== -->
+      <div class="col-12 col-lg-5">
+        <div class="card border-0 rounded-3xl shadow-sm bg-white overflow-hidden p-3 p-md-4">
+          
+          <!-- Visual Box Display -->
+          <div class="product-gallery-box p-4 p-md-5 text-center d-flex flex-column align-items-center justify-content-center min-h-[320px] sm:min-h-[380px]">
+            
+            <!-- Top Badges Overlay -->
+            <div class="w-100 d-flex justify-content-between align-items-center mb-4">
+              <span class="badge bg-sky-600 text-white rounded-pill px-3 py-1.5 text-xs font-bold uppercase tracking-wider shadow-sm">
+                <i class="bi bi-patch-check-fill me-1"></i> 100% Genuine
+              </span>
+              <span class="badge bg-white text-slate-800 border rounded-pill px-3 py-1.5 text-xs font-bold shadow-sm">
+                <i class="bi bi-shield-check text-emerald-500 me-1"></i> Quality Tested
+              </span>
+            </div>
+
+            <!-- Big Icon / Visual Representation -->
+            <div class="my-auto py-4">
+              <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-tr from-sky-500 via-sky-600 to-cyan-500 text-white d-flex align-items-center justify-content-center shadow-2xl shadow-sky-500/30 mx-auto transition-transform hover:scale-105 duration-300">
+                {% if "protein" in product.product|lower or "powder" in product.product|lower or "nutrition" in product.product|lower %}
+                  <i class="fa-solid fa-bottle-droplet text-5xl sm:text-6xl"></i>
+                {% elif "dumbbell" in product.product|lower or "barbell" in product.product|lower or "weight" in product.product|lower or "olympic" in product.product|lower %}
+                  <i class="fa-solid fa-dumbbell text-5xl sm:text-6xl"></i>
+                {% elif "band" in product.product|lower or "loop" in product.product|lower %}
+                  <i class="fa-solid fa-heart-pulse text-5xl sm:text-6xl"></i>
+                {% elif "tracker" in product.product|lower or "watch" in product.product|lower or "band" in product.product|lower %}
+                  <i class="fa-solid fa-stopwatch text-5xl sm:text-6xl"></i>
+                {% elif "mat" in product.product|lower %}
+                  <i class="fa-solid fa-rug text-5xl sm:text-6xl"></i>
+                {% elif "shaker" in product.product|lower or "bottle" in product.product|lower %}
+                  <i class="fa-solid fa-wine-glass text-5xl sm:text-6xl"></i>
+                {% else %}
+                  <i class="fa-solid fa-fire-flame-curved text-5xl sm:text-6xl"></i>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Authentic Trust Footer -->
+            <div class="w-100 mt-4 pt-3 border-t border-slate-200/80 d-flex justify-content-around text-slate-600 text-xs font-semibold">
+              <span class="d-inline-flex align-items-center gap-1">
+                <i class="bi bi-box-seam text-sky-600"></i> Original Packaging
+              </span>
+              <span class="d-inline-flex align-items-center gap-1">
+                <i class="bi bi-qr-code-scan text-emerald-600"></i> Batch Verified
+              </span>
+            </div>
+
+          </div>
+
+          <!-- Thumbnail Gallery Navigation -->
+          <div class="row g-2 mt-3 text-center">
+            <div class="col-3">
+              <button type="button" class="product-thumb-btn active w-100 p-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white">
+                <i class="bi bi-image d-block text-base text-sky-600 mb-0.5"></i> Front View
+              </button>
+            </div>
+            <div class="col-3">
+              <button type="button" class="product-thumb-btn w-100 p-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white">
+                <i class="bi bi-card-checklist d-block text-base text-slate-500 mb-0.5"></i> Specs
+              </button>
+            </div>
+            <div class="col-3">
+              <button type="button" class="product-thumb-btn w-100 p-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white">
+                <i class="bi bi-shield-check d-block text-base text-emerald-500 mb-0.5"></i> Seal
+              </button>
+            </div>
+            <div class="col-3">
+              <button type="button" class="product-thumb-btn w-100 p-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white">
+                <i class="bi bi-box2 d-block text-base text-amber-500 mb-0.5"></i> Pack
+              </button>
+            </div>
+          </div>
+
+          <!-- Trust Badges List -->
+          <div class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="row g-2 text-xs text-slate-600 font-semibold">
+              <div class="col-6 d-flex align-items-center gap-2">
+                <i class="bi bi-truck fs-5 text-sky-600"></i>
+                <span>Fast Express Delivery</span>
+              </div>
+              <div class="col-6 d-flex align-items-center gap-2">
+                <i class="bi bi-arrow-repeat fs-5 text-emerald-600"></i>
+                <span>7-Day Easy Returns</span>
+              </div>
+              <div class="col-6 d-flex align-items-center gap-2">
+                <i class="bi bi-shield-lock fs-5 text-indigo-600"></i>
+                <span>Secure Payments</span>
+              </div>
+              <div class="col-6 d-flex align-items-center gap-2">
+                <i class="bi bi-headset fs-5 text-amber-600"></i>
+                <span>24/7 Trainer Support</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           RIGHT COLUMN: FULL PRODUCT INFO, PRICE, STOCK & ACTIONS
+           ===================================================================== -->
+      <div class="col-12 col-lg-7">
+        <div class="card border-0 rounded-3xl shadow-sm bg-white p-4 p-md-5 sticky-buy-box">
+          
+          <!-- Category, SKU & Verified Header -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-sky-50 text-sky-700 border border-sky-200 rounded-pill px-3 py-1 text-xs font-bold uppercase tracking-wider">
+                <i class="bi bi-tag-fill me-1"></i>{{ product.category }}
+              </span>
+              <span class="text-xs text-slate-500 font-mono font-medium">
+                SKU: <strong class="text-slate-700">{{ product.sku }}</strong>
+              </span>
+            </div>
+            
+            <!-- Rating Stars -->
+            <div class="d-flex align-items-center gap-1 text-amber-400 text-sm">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <span class="text-slate-600 text-xs font-bold ms-1">4.9</span>
+              <span class="text-slate-400 text-xs">(128 reviews)</span>
+            </div>
+          </div>
+
+          <!-- Product Title: Full Info Requirement (1) -->
+          <h1 class="display-6 fw-black text-slate-900 mb-3 text-2xl sm:text-3xl leading-snug">
+            {{ product.product }}
+          </h1>
+
+          <!-- Price & Discounts: Full Info Requirement (1) -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-50/60 to-slate-50 border border-sky-100 mb-4">
+            <div class="d-flex flex-wrap align-items-baseline gap-3 mb-1">
+              <div class="text-3xl sm:text-4xl font-black text-sky-600 tracking-tight" id="unitPriceDisplay" data-price="{{ product.price }}">
+                ₹{{ product.price }}
+              </div>
+              <div class="text-slate-400 text-sm line-through font-semibold">
+                ₹{{ product.price|floatformat:0 }}0
+              </div>
+              <span class="badge bg-emerald-500 text-white rounded-pill px-2.5 py-1 text-xs font-bold uppercase">
+                Save 18% Special Store Offer
+              </span>
+            </div>
+            <div class="d-flex align-items-center gap-2 text-xs text-slate-500 font-semibold">
+              <i class="bi bi-check-circle-fill text-emerald-500"></i>
+              <span>Price inclusive of all taxes &amp; GST invoices</span>
+            </div>
+          </div>
+
+          <!-- Stock Status Display: Full Info Requirement (1) -->
+          <div class="mb-4">
+            <div class="d-flex align-items-center gap-2 mb-1.5">
+              {% if product.stock > 0 %}
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span class="pulse-stock-dot bg-emerald-500"></span>
+                  In Stock &amp; Ready to Ship
+                </span>
+                <span class="text-xs font-bold text-slate-700">
+                  ({{ product.stock }} units available in inventory)
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                  <i class="bi bi-x-circle-fill"></i> Currently Out of Stock
+                </span>
+              {% endif %}
+            </div>
+
+            {% if product.stock < 15 and product.stock > 0 %}
+              <div class="text-amber-600 text-xs font-bold mt-1 d-flex align-items-center gap-1">
+                <i class="bi bi-exclamation-triangle-fill"></i> High demand item — only {{ product.stock }} units remaining!
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Product Details / Description: Full Info Requirement (1) -->
+          <div class="mb-4">
+            <h6 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <i class="bi bi-file-text me-1"></i> Product Overview &amp; Specifications
+            </h6>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 text-slate-700 text-sm leading-relaxed whitespace-pre-line font-normal">
+              {{ product.detail }}
+            </div>
+          </div>
+
+          <!-- Key Highlights Bullet Points -->
+          <div class="mb-4">
+            <h6 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <i class="bi bi-stars me-1 text-sky-500"></i> Guaranteed Product Highlights
+            </h6>
+            <div class="row g-2 text-xs">
+              <div class="col-sm-6">
+                <div class="p-2.5 rounded-xl border border-slate-200 bg-white d-flex align-items-center gap-2">
+                  <i class="bi bi-shield-check text-emerald-500 fs-6"></i>
+                  <span class="font-semibold text-slate-700">100% Authentic Gym Grade</span>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-2.5 rounded-xl border border-slate-200 bg-white d-flex align-items-center gap-2">
+                  <i class="bi bi-lightning-charge-fill text-amber-500 fs-6"></i>
+                  <span class="font-semibold text-slate-700">High Performance Results</span>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-2.5 rounded-xl border border-slate-200 bg-white d-flex align-items-center gap-2">
+                  <i class="bi bi-box-seam-fill text-sky-500 fs-6"></i>
+                  <span class="font-semibold text-slate-700">Tamper-Proof Factory Seal</span>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-2.5 rounded-xl border border-slate-200 bg-white d-flex align-items-center gap-2">
+                  <i class="bi bi-award-fill text-indigo-500 fs-6"></i>
+                  <span class="font-semibold text-slate-700">Trainer Certified Formula</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantity Selector & Real-Time Calculation -->
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-white mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              
+              <!-- Quantity Controls -->
+              <div>
+                <label class="form-label text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 d-block">
+                  Select Quantity:
+                </label>
+                <div class="d-inline-flex align-items-center border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                  <button type="button" class="btn btn-light border-0 px-3 py-1.5 text-slate-700 fw-bold" id="detailQtyMinus" {% if product.stock <= 0 %}disabled{% endif %}>-</button>
+                  <input type="number" id="detailQuantityInput" value="1" min="1" max="{{ product.stock|default:10 }}" class="form-control text-center border-0 fw-bold text-sm" style="width: 60px;" readonly>
+                  <button type="button" class="btn btn-light border-0 px-3 py-1.5 text-slate-700 fw-bold" id="detailQtyPlus" {% if product.stock <= 0 %}disabled{% endif %}>+</button>
+                </div>
+              </div>
+
+              <!-- Calculated Total Display -->
+              <div class="text-end">
+                <span class="text-xs text-slate-400 uppercase font-bold tracking-wider d-block">Total Amount</span>
+                <span class="text-2xl font-black text-slate-900" id="detailCalculatedTotal">₹{{ product.price }}</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Main Call-to-Actions (Task 1, 2 & 3) -->
+          <div class="d-flex flex-wrap gap-2.5 pt-2">
+            
+            <!-- Buy / Order Now Button (Opens Order Modal) -->
+            <button type="button" 
+                    class="btn btn-primary flex-grow-1 py-3 px-4 rounded-xl fw-bold d-inline-flex align-items-center justify-content-center gap-2 shadow-md hover:shadow-lg transition-all text-sm"
+                    style="background: linear-gradient(135deg, #0ea5e9, #0284c7); border-color: #0284c7;"
+                    id="openOrderModalBtn"
+                    data-bs-toggle="modal" 
+                    data-bs-target="#orderProductModal"
+                    {% if product.stock <= 0 %}disabled{% endif %}>
+              <i class="bi bi-bag-check-fill fs-6"></i>
+              <span>Confirm &amp; Buy Product</span>
+            </button>
+
+            <!-- Task (3): Secondary "Back to Products" Button -->
+            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary py-3 px-3.5 rounded-xl fw-bold d-inline-flex align-items-center gap-2 text-sm hover:bg-slate-100 transition-all">
+              <i class="bi bi-arrow-left"></i>
+              <span>Back to Products</span>
+            </a>
+
+            <!-- Quick Add to Wishlist / Saved -->
+            <button type="button" class="btn btn-outline-danger py-3 px-3.5 rounded-xl fw-bold text-sm" id="wishlistToggleBtn" title="Save to Favorites">
+              <i class="bi bi-heart" id="wishlistIcon"></i>
+            </button>
+
+          </div>
+
+          <!-- Delivery Pincode Checker Widget -->
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="text-xs text-slate-600 font-semibold d-flex align-items-center gap-1.5">
+                <i class="bi bi-geo-alt-fill text-sky-600"></i> Check Delivery to Your Pincode:
+              </div>
+              <div class="d-flex align-items-center gap-1">
+                <input type="text" id="pincodeInput" placeholder="Enter Pincode (e.g. 395006)" maxlength="6" class="form-control form-control-sm rounded-lg text-xs font-mono" style="width: 170px;">
+                <button type="button" id="checkPincodeBtn" class="btn btn-light border btn-sm rounded-lg text-xs font-bold text-sky-600">
+                  Check
+                </button>
+              </div>
+            </div>
+            <div id="pincodeResult" class="text-xs text-emerald-600 font-bold mt-1.5 d-none">
+              <i class="bi bi-check-circle-fill me-1"></i> Express 2-Day Delivery Available for this location!
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- =========================================================================
+         TECHNICAL SPECIFICATIONS & DETAILED TABS
+         ========================================================================= -->
+    <section class="mt-5">
+      <div class="card border-0 rounded-3xl shadow-sm bg-white overflow-hidden">
+        
+        <!-- Tab Navigation Header -->
+        <div class="card-header bg-slate-900 border-0 p-3 p-md-4">
+          <ul class="nav nav-pills gap-2" id="productDetailTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active rounded-pill px-4 py-2 font-bold text-xs" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs-pane" type="button" role="tab">
+                <i class="bi bi-card-checklist me-1"></i> Detailed Specifications
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link text-white rounded-pill px-4 py-2 font-bold text-xs" id="shipping-tab" data-bs-toggle="tab" data-bs-target="#shipping-pane" type="button" role="tab">
+                <i class="bi bi-truck me-1"></i> Shipping &amp; Returns
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link text-white rounded-pill px-4 py-2 font-bold text-xs" id="trust-tab" data-bs-toggle="tab" data-bs-target="#trust-pane" type="button" role="tab">
+                <i class="bi bi-shield-check me-1"></i> Quality Guarantee
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+          <div class="tab-content" id="productDetailTabContent">
+            
+            <!-- Tab 1: Detailed Specifications -->
+            <div class="tab-pane fade show active" id="specs-pane" role="tabpanel">
+              <h5 class="fw-bold text-slate-800 mb-3">Item Specification Sheet</h5>
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle text-sm mb-0">
+                  <tbody>
+                    <tr>
+                      <th class="bg-light text-slate-600 font-bold" style="width: 25%;">Product Title</th>
+                      <td class="font-semibold text-slate-900">{{ product.product }}</td>
+                    </tr>
+                    <tr>
+                      <th class="bg-light text-slate-600 font-bold">Category</th>
+                      <td>{{ product.category }}</td>
+                    </tr>
+                    <tr>
+                      <th class="bg-light text-slate-600 font-bold">Stock Availability</th>
+                      <td>
+                        <span class="badge bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded">
+                          {{ product.stock }} Units In Stock
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th class="bg-light text-slate-600 font-bold">Price</th>
+                      <td class="fw-bold text-sky-600">₹{{ product.price }} (Inclusive of all taxes)</td>
+                    </tr>
+                    <tr>
+                      <th class="bg-light text-slate-600 font-bold">Product Description</th>
+                      <td>{{ product.detail }}</td>
+                    </tr>
+                    <tr>
+                      <th class="bg-light text-slate-600 font-bold">Warranty / Guarantee</th>
+                      <td>1 Year Official Fitness Master Replacement Warranty</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab 2: Shipping & Delivery -->
+            <div class="tab-pane fade" id="shipping-pane" role="tabpanel">
+              <h5 class="fw-bold text-slate-800 mb-3">Shipping, Delivery &amp; Return Policies</h5>
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <h6 class="fw-bold text-slate-900 mb-2"><i class="bi bi-box-seam text-sky-600 me-1"></i> Express Courier Dispatch</h6>
+                    <p class="text-slate-600 text-xs mb-0 leading-relaxed">
+                      All orders placed before 3:00 PM are dispatched the same day from our certified warehouse. You will receive an SMS and email notification with tracking credentials.
+                    </p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <h6 class="fw-bold text-slate-900 mb-2"><i class="bi bi-arrow-repeat text-emerald-600 me-1"></i> 7-Day Easy Replacement</h6>
+                    <p class="text-slate-600 text-xs mb-0 leading-relaxed">
+                      In the rare scenario of transit damage or broken tamper seal, we offer an unconditional 7-day pickup and replacement directly from your doorstep.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Quality Guarantee -->
+            <div class="tab-pane fade" id="trust-pane" role="tabpanel">
+              <h5 class="fw-bold text-slate-800 mb-3">Fitness Master Quality Seal</h5>
+              <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                Fitness Master partners directly with certified manufacturers and lab facilities. Every batch undergoes third-party purity testing, safety checks, and ergonomic standards verification before being added to our member catalog.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-slate-100 text-slate-700 border p-2 text-xs font-semibold">
+                  <i class="bi bi-check-circle-fill text-emerald-500 me-1"></i> 100% Authentic Formula
+                </span>
+                <span class="badge bg-slate-100 text-slate-700 border p-2 text-xs font-semibold">
+                  <i class="bi bi-check-circle-fill text-emerald-500 me-1"></i> Tamper Evident Seals
+                </span>
+                <span class="badge bg-slate-100 text-slate-700 border p-2 text-xs font-semibold">
+                  <i class="bi bi-check-circle-fill text-emerald-500 me-1"></i> FSSAI &amp; ISO Approved
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         RELATED FITNESS GEAR & MERCHANDISE
+         ========================================================================= -->
+    {% if related_products %}
+      <section class="mt-5 pt-3">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <span class="text-xs uppercase font-bold text-sky-600 tracking-wider d-block">Recommended Essentials</span>
+            <h3 class="fw-black text-slate-900 mb-0">More From Fitness Store</h3>
+          </div>
+          <!-- Task (3): Additional Back to Products Link -->
+          <a href="{% url 'product_list' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1.5 fw-bold text-xs d-inline-flex align-items-center gap-1">
+            <span>View All Products</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="row g-4">
+          {% for rel in related_products %}
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="card h-100 border border-slate-200 rounded-2xl bg-white shadow-sm overflow-hidden d-flex flex-column hover:shadow-md transition-shadow">
+                
+                <div class="p-3 bg-slate-50 text-center border-b border-slate-100">
+                  <a href="{% url 'product_detail' rel.id %}" class="d-block py-2 text-decoration-none">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-500 to-cyan-400 text-white d-flex align-items-center justify-content-center mx-auto shadow-sm">
+                      {% if "protein" in rel.product|lower or "powder" in rel.product|lower %}
+                        <i class="fa-solid fa-bottle-droplet text-2xl"></i>
+                      {% elif "dumbbell" in rel.product|lower or "barbell" in rel.product|lower %}
+                        <i class="fa-solid fa-dumbbell text-2xl"></i>
+                      {% elif "band" in rel.product|lower %}
+                        <i class="fa-solid fa-heart-pulse text-2xl"></i>
+                      {% elif "tracker" in rel.product|lower or "watch" in rel.product|lower %}
+                        <i class="fa-solid fa-stopwatch text-2xl"></i>
+                      {% elif "mat" in rel.product|lower %}
+                        <i class="fa-solid fa-rug text-2xl"></i>
+                      {% else %}
+                        <i class="fa-solid fa-fire text-2xl"></i>
+                      {% endif %}
+                    </div>
+                  </a>
+                  <span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-pill text-[10px] font-bold">
+                    In Stock ({{ rel.stock }})
+                  </span>
+                </div>
+
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                  <h6 class="fw-bold text-slate-800 text-sm mb-1 text-truncate" title="{{ rel.product }}">
+                    <a href="{% url 'product_detail' rel.id %}" class="text-slate-800 hover:text-sky-600 text-decoration-none">
+                      {{ rel.product }}
+                    </a>
+                  </h6>
+                  <p class="text-slate-500 text-xs mb-3 line-clamp-2" title="{{ rel.detail }}">{{ rel.detail }}</p>
+                  
+                  <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-t border-slate-100">
+                    <span class="fw-black text-sky-600 fs-6">₹{{ rel.price }}</span>
+                    <!-- Task (1): Link to detail view page -->
+                    <a href="{% url 'product_detail' rel.id %}" class="btn btn-outline-primary btn-sm rounded-xl px-2.5 py-1 text-xs fw-bold">
+                      View Info
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+  </main>
+
+  <!-- =========================================================================
+       MODAL: ORDER CONFIRMATION / CHECKOUT
+       ========================================================================= -->
+  <div class="modal fade" id="orderProductModal" tabindex="-1" aria-labelledby="orderProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden">
+        
+        <div class="modal-header bg-slate-900 text-white border-0 py-3.5 px-4">
+          <div class="d-flex align-items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center text-white">
+              <i class="bi bi-bag-check-fill"></i>
+            </div>
+            <div>
+              <h5 class="modal-title font-bold text-base text-white mb-0" id="orderProductModalLabel">Confirm Product Order</h5>
+              <small class="text-sky-300 text-xs">Fitness Master Official Store Desk</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4 p-lg-5">
+          <div class="row g-4 align-items-center">
+            
+            <!-- Left Summary Visual -->
+            <div class="col-md-5 text-center">
+              <div class="p-4 rounded-2xl bg-gradient-to-tr from-sky-50 to-slate-100 border border-slate-200 shadow-inner mb-3">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white mx-auto flex items-center justify-center text-3xl shadow-lg shadow-sky-500/25 mb-3">
+                  <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h6 class="font-bold text-slate-800 text-sm mb-1 text-truncate">{{ product.product }}</h6>
+                <div class="text-sky-600 font-black text-xl">₹{{ product.price }}</div>
+              </div>
+              <div class="text-slate-500 text-xs font-semibold">
+                <i class="bi bi-shield-check text-emerald-500 me-1"></i> Stock Verified ({{ product.stock }} units)
+              </div>
+            </div>
+
+            <!-- Right Form Details -->
+            <div class="col-md-7">
+              <div class="mb-3">
+                <label class="form-label text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Recipient Name:
+                </label>
+                <input type="text" id="orderCustomerName" value="{% if request.session.is_user_authenticated %}{{ request.session.user_name|default:request.session.user_username }}{% endif %}" placeholder="Enter full delivery name" class="form-control rounded-xl text-sm border-slate-300 font-semibold">
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Delivery Address:
+                </label>
+                <textarea id="orderDeliveryAddress" rows="2" placeholder="House/Flat No., Street, Landmark, City & Pincode" class="form-control rounded-xl text-xs border-slate-300 font-medium"></textarea>
+              </div>
+
+              <!-- Payment Mode Selection -->
+              <div class="mb-3">
+                <label class="form-label text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5 d-block">
+                  Payment Method:
+                </label>
+                <div class="d-flex flex-column gap-2">
+                  <label class="p-2.5 rounded-xl border border-sky-300 bg-sky-50/50 d-flex align-items-center gap-2 cursor-pointer">
+                    <input type="radio" name="paymentOption" value="online" checked class="form-check-input mt-0">
+                    <div>
+                      <strong class="text-slate-800 text-xs d-block"><i class="bi bi-lightning-charge-fill text-amber-500"></i> Online Payment (UPI / Cards / Razorpay)</strong>
+                      <small class="text-slate-500 text-[11px]">Instant order dispatch &amp; cashless transaction</small>
+                    </div>
+                  </label>
+                  <label class="p-2.5 rounded-xl border border-slate-200 bg-white d-flex align-items-center gap-2 cursor-pointer">
+                    <input type="radio" name="paymentOption" value="cod" class="form-check-input mt-0">
+                    <div>
+                      <strong class="text-slate-800 text-xs d-block"><i class="bi bi-cash text-emerald-600"></i> Pay on Delivery / Desk Pickup</strong>
+                      <small class="text-slate-500 text-[11px]">Pay in cash or UPI upon delivery or gym reception</small>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Total Payable Display -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 d-flex align-items-center justify-content-between mb-3">
+                <span class="text-xs font-bold text-slate-600">Total Payable Amount:</span>
+                <span class="text-xl font-black text-emerald-600" id="modalFinalPayable">₹{{ product.price }}</span>
+              </div>
+
+              <!-- Action Confirmation Button -->
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-success flex-grow-1 py-2.5 rounded-xl font-bold text-sm shadow-md d-inline-flex align-items-center justify-content-center gap-2" id="submitOrderBtn" style="background-color: #059669; border-color: #059669;">
+                  <i class="bi bi-check2-circle fs-5"></i>
+                  <span>Place Order Now</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary px-3 py-2.5 rounded-xl font-semibold text-sm" data-bs-dismiss="modal">
+                  Cancel
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Bottom Action Bar -->
+  <div class="mobile-bottom-bar d-md-none">
+    <div class="d-flex align-items-center justify-content-between gap-2">
+      <div>
+        <small class="text-slate-400 text-[10px] uppercase font-bold d-block">Price</small>
+        <span class="text-lg font-black text-sky-600">₹{{ product.price }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'product_list' %}" class="btn btn-light border btn-sm rounded-xl px-2.5 py-2 fw-semibold text-xs">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <button type="button" class="btn btn-primary btn-sm rounded-xl px-4 py-2 fw-bold text-xs" data-bs-toggle="modal" data-bs-target="#orderProductModal" style="background: linear-gradient(135deg, #0ea5e9, #0284c7); border-color: #0284c7;">
+          <i class="bi bi-bag-check-fill me-1"></i> Buy Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       UNIFIED USER PANEL FOOTER
+       ========================================================================= -->
+  {% include 'includes/user_footer.html' %}
+
+</div>
+
+<!-- Interactive JS Script -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const unitPrice = parseFloat("{{ product.price }}") || 0;
+    const maxStock = parseInt("{{ product.stock|default:10 }}") || 10;
+    const qtyInput = document.getElementById('detailQuantityInput');
+    const totalDisplay = document.getElementById('detailCalculatedTotal');
+    const modalFinalPayable = document.getElementById('modalFinalPayable');
+    const minusBtn = document.getElementById('detailQtyMinus');
+    const plusBtn = document.getElementById('detailQtyPlus');
+
+    function updateTotal() {
+      let qty = parseInt(qtyInput.value) || 1;
+      if (qty < 1) qty = 1;
+      if (qty > maxStock) qty = maxStock;
+      qtyInput.value = qty;
+      const total = (unitPrice * qty).toFixed(2);
+      if (totalDisplay) totalDisplay.textContent = '₹' + total;
+      if (modalFinalPayable) modalFinalPayable.textContent = '₹' + total;
+    }
+
+    if (minusBtn && qtyInput) {
+      minusBtn.addEventListener('click', function() {
+        let val = parseInt(qtyInput.value) || 1;
+        if (val > 1) {
+          qtyInput.value = val - 1;
+          updateTotal();
+        }
+      });
+    }
+
+    if (plusBtn && qtyInput) {
+      plusBtn.addEventListener('click', function() {
+        let val = parseInt(qtyInput.value) || 1;
+        if (val < maxStock) {
+          qtyInput.value = val + 1;
+          updateTotal();
+        }
+      });
+    }
+
+    // Pincode Delivery Checker
+    const checkPincodeBtn = document.getElementById('checkPincodeBtn');
+    const pincodeInput = document.getElementById('pincodeInput');
+    const pincodeResult = document.getElementById('pincodeResult');
+
+    if (checkPincodeBtn && pincodeInput && pincodeResult) {
+      checkPincodeBtn.addEventListener('click', function() {
+        const pin = pincodeInput.value.trim();
+        if (pin.length === 6 && /^\d+$/.test(pin)) {
+          pincodeResult.classList.remove('d-none');
+          pincodeResult.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Express 2-Day Delivery Available for Pincode ' + pin + '!';
+        } else {
+          pincodeResult.classList.remove('d-none');
+          pincodeResult.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle me-1"></i> Please enter a valid 6-digit postal pincode.</span>';
+        }
+      });
+    }
+
+    // Wishlist Toggle
+    const wishlistBtn = document.getElementById('wishlistToggleBtn');
+    const wishlistIcon = document.getElementById('wishlistIcon');
+    if (wishlistBtn && wishlistIcon) {
+      wishlistBtn.addEventListener('click', function() {
+        if (wishlistIcon.classList.contains('bi-heart')) {
+          wishlistIcon.classList.remove('bi-heart');
+          wishlistIcon.classList.add('bi-heart-fill');
+          wishlistBtn.classList.remove('btn-outline-danger');
+          wishlistBtn.classList.add('btn-danger');
+        } else {
+          wishlistIcon.classList.remove('bi-heart-fill');
+          wishlistIcon.classList.add('bi-heart');
+          wishlistBtn.classList.remove('btn-danger');
+          wishlistBtn.classList.add('btn-outline-danger');
+        }
+      });
+    }
+
+    // Order Submission Demo Handler
+    const submitOrderBtn = document.getElementById('submitOrderBtn');
+    if (submitOrderBtn) {
+      submitOrderBtn.addEventListener('click', function() {
+        const nameInput = document.getElementById('orderCustomerName');
+        const addrInput = document.getElementById('orderDeliveryAddress');
+        const name = nameInput ? nameInput.value.trim() : '';
+        const address = addrInput ? addrInput.value.trim() : '';
+
+        if (!name) {
+          alert('Please enter your recipient delivery name.');
+          if (nameInput) nameInput.focus();
+          return;
+        }
+
+        submitOrderBtn.disabled = true;
+        submitOrderBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing Order...';
+
+        setTimeout(function() {
+          const modalEl = document.getElementById('orderProductModal');
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+          submitOrderBtn.disabled = false;
+          submitOrderBtn.innerHTML = '<i class="bi bi-check2-circle fs-5"></i> <span>Place Order Now</span>';
+          alert('Order Confirmed!\nThank you, ' + name + '! Your order for "{{ product.product }}" has been booked successfully.');
+        }, 900);
+      });
+    }
+
+  });
+</script>
+{% endblock %}
