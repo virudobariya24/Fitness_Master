@@ -636,14 +636,14 @@
 
     <!-- Main Container -->
     <main class="p-3 p-lg-4">
-      <!-- Flash Alert Messages -->
+      <!-- Flash Alert Messages (Directly Below Header) -->
       {% if messages %}
-        <div class="mb-4">
+        <div class="mb-3">
           {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
-              <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill text-success{% elif message.tags == 'danger' or message.tags == 'error' %}bi-exclamation-triangle-fill text-danger{% else %}bi-info-circle-fill text-info{% endif %} fs-5"></i>
-              <div class="fw-semibold">{{ message }}</div>
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2.5 py-2.5 px-3.5 rounded-3 border {% if message.tags == 'success' %}border-success-subtle bg-success bg-opacity-10 text-success-emphasis{% elif message.tags == 'danger' or message.tags == 'error' %}border-danger-subtle bg-danger bg-opacity-10 text-danger-emphasis{% else %}border-info-subtle bg-info bg-opacity-10 text-info-emphasis{% endif %}" role="alert">
+              <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill text-success{% elif message.tags == 'danger' or message.tags == 'error' %}bi-exclamation-triangle-fill text-danger{% else %}bi-info-circle-fill text-info{% endif %} fs-5 flex-shrink-0"></i>
+              <div class="fw-semibold small flex-grow-1">{{ message }}</div>
+              <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
           {% endfor %}
         </div>

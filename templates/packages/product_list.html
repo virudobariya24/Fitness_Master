@@ -179,6 +179,19 @@
     </div>
   </nav>
 
+  <!-- Flash Alert Messages (Immediately Below Navigation Header) -->
+  {% if messages %}
+    <div class="container pt-3 pb-0" id="storeFlashMessages">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2.5 py-2.5 px-3.5 rounded-2xl border {% if message.tags == 'success' %}border-emerald-300 bg-emerald-50 text-emerald-900{% elif message.tags == 'danger' or message.tags == 'error' %}border-rose-300 bg-rose-50 text-rose-900{% else %}border-sky-300 bg-sky-50 text-sky-900{% endif %} mb-2" role="alert">
+          <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill text-emerald-600{% elif message.tags == 'danger' or message.tags == 'error' %}bi-exclamation-triangle-fill text-rose-600{% else %}bi-info-circle-fill text-sky-600{% endif %} fs-5 flex-shrink-0"></i>
+          <div class="fw-bold small flex-grow-1">{{ message }}</div>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
   <!-- =========================================================================
        HERO STORE HEADER BANNER
        ========================================================================= -->
@@ -294,19 +307,6 @@
        MAIN CONTENT: TASK (2) & (3) FETCH & DISPLAY CARDS IN BOOTSTRAP GRID
        ========================================================================= -->
   <main class="container py-5 flex-grow-1">
-
-    <!-- Flash Alert Messages -->
-    {% if messages %}
-      <div class="mb-4">
-        {% for message in messages %}
-          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2 small py-2.5 rounded-3" role="alert">
-            <i class="bi bi-info-circle-fill fs-5"></i>
-            <div class="fw-semibold">{{ message }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
 
     <!-- BOOTSTRAP GRID LAYOUT: row g-4 with responsive columns for all devices -->
     <div class="row g-4" id="productsGrid">
