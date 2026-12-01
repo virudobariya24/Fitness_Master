@@ -243,3 +243,106 @@ class Product_details(models.Model):
         return 'Fitness Gear'
 
 
+class MyCart(models.Model):
+    """
+    Shopping Cart model storing product and fitness package entries tied to a logged-in User.
+    Fields:
+    - user: ForeignKey to accounts.User
+    - product: Nullable ForeignKey to Product_details
+    - package: Nullable ForeignKey to Packages
+    - item_type: 'product' or 'package'
+    - quantity: Number of units / plans
+    - price: Unit price in Indian Rupees (₹)
+    - added_at / updated_at: Timestamps
+    """
+    ITEM_TYPE_CHOICES = [
+        ('product', 'Product'),
+        ('package', 'Package'),
+    ]
+
+    user = models.ForeignKey(
+        'accounts.User',
+        on_delete=models.CASCADE,
+        related_name='cart_items',
+        verbose_name="Member / User"
+    )
+    product = models.ForeignKey(
+        Product_details,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='cart_items',
+        verbose_name="Product"
+    )
+    package = models.ForeignKey(
+        Packages,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='cart_items',
+        verbose_name="Fitness Package"
+    )
+    item_type = models.CharField(
+        max_length=20,
+        choices=ITEM_TYPE_CHOICES,
+        default='product',
+        verbose_name="Item Type"
+    )
+    quantity = models.PositiveIntegerField(
+        default=1,
+        verbose_name="Quantity"
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name="Unit Price (₹)"
+    )
+    added_at = models.DateTimeField(auto_now_add=True, verbose_name="Added At")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Updated At")
+
+    class Meta:
+        verbose_name = "My Cart Item"
+        verbose_name_plural = "My Cart Items"
+        ordering = ['-added_at']
+
+    def save(self, *args, **kwargs):
+        if self.product is not None:
+            self.item_type = 'product'
+            if self.price is None:
+                self.price = self.product.price
+        elif self.package is not None:
+            self.item_type = 'package'
+            if self.price is None:
+                self.price = self.package.price
+        elif self.price is None:
+            self.price = 0
+        super().save(*args, **kwargs)
+
+    @property
+    def item_title(self):
+        if self.product:
+            return self.product.product
+        if self.package:
+            return self.package.title
+        return "Fitness Item"
+
+    @property
+    def item_subtitle(self):
+        if self.product:
+            return f"{self.product.category} • SKU: {self.product.sku}"
+        if self.package:
+            return f"{self.package.duration} • {self.package.membership_duration}"
+        return ""
+
+    @property
+    def subtotal(self):
+        unit_price = self.price if self.price is not None else 0
+        return unit_price * self.quantity
+
+    def __str__(self):
+        return f"{self.user.username} - {self.item_title} (x{self.quantity})"
+
+
+

@@ -4,13 +4,14 @@ import razorpay
 from django.conf import settings
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponseBadRequest
 from django.db.models import Avg, Sum, Q
 from django.contrib.auth import get_user_model
 from accounts.models import User, ContactMessage
-from .models import Packages, Order, Product_details
+from .models import Packages, Order, Product_details, MyCart
 from .forms import PackageForm
 
 AdminModel = get_user_model()
@@ -652,3 +653,248 @@ def package_delete_view(request, pk):
         package.delete()
         messages.success(request, f"Package '{title}' was deleted successfully.")
     return redirect(next_url)
+
+
+# =============================================================================
+# MYCART FEATURE: PRODUCT & PACKAGE SHOPPING CART VIEWS
+# =============================================================================
+
+def _get_authenticated_member(request):
+    """Return the logged-in User from session, or None if not signed in."""
+    if not (request.session.get('is_user_authenticated') and request.session.get('user_id')):
+        return None
+    return User.objects.filter(pk=request.session.get('user_id')).first()
+
+
+def _get_user_cart_count(user):
+    """Return total item quantity currently inside the user's cart."""
+    return MyCart.objects.filter(user=user).aggregate(total=Sum('quantity'))['total'] or 0
+
+
+def _is_ajax_request(request):
+    return request.headers.get('x-requested-with') == 'XMLHttpRequest'
+
+
+def add_product_to_cart_view(request, pk):
+    """
+    Task (2) & (3): Add a product from Product_details into MyCart tied to the logged-in user.
+    Supports standard form POST submissions and progressive AJAX requests.
+    """
+    user = _get_authenticated_member(request)
+    if not user:
+        msg = "Please sign in to your member account to add products to your cart."
+        if _is_ajax_request(request):
+            return JsonResponse({
+                'status': 'auth_required',
+                'message': msg,
+                'login_url': reverse('user_login'),
+            }, status=401)
+        messages.warning(request, msg)
+        return redirect('user_login')
+
+    product = get_object_or_404(Product_details, pk=pk)
+
+    if product.stock <= 0:
+        msg = f"Sorry, '{product.product}' is currently out of stock."
+        if _is_ajax_request(request):
+            return JsonResponse({'status': 'error', 'message': msg}, status=400)
+        messages.warning(request, msg)
+        return redirect(request.POST.get('next') or request.META.get('HTTP_REFERER') or 'product_list')
+
+    try:
+        qty = int(request.POST.get('quantity', request.GET.get('quantity', 1)))
+    except (TypeError, ValueError):
+        qty = 1
+    qty = max(1, min(qty, product.stock))
+
+    cart_item = MyCart.objects.filter(user=user, product=product, item_type='product').first()
+    if cart_item:
+        new_qty = min(cart_item.quantity + qty, product.stock)
+        cart_item.quantity = new_qty
+        cart_item.price = product.price
+        cart_item.save()
+        action_msg = f"Updated '{product.product}' quantity in My Cart (Total: {new_qty})."
+    else:
+        cart_item = MyCart.objects.create(
+            user=user,
+            product=product,
+            item_type='product',
+            quantity=qty,
+            price=product.price,
+        )
+        action_msg = f"'{product.product}' added to My Cart!"
+
+    cart_count = _get_user_cart_count(user)
+
+    if _is_ajax_request(request):
+        return JsonResponse({
+            'status': 'success',
+            'message': action_msg,
+            'cart_count': cart_count,
+            'item_id': cart_item.id,
+            'quantity': cart_item.quantity,
+            'cart_url': reverse('my_cart'),
+        })
+
+    messages.success(request, action_msg)
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if next_url:
+        return redirect(next_url)
+    return redirect('my_cart')
+
+
+def add_package_to_cart_view(request, pk):
+    """
+    Task (2) & (3): Add a fitness package from Packages into MyCart tied to the logged-in user.
+    Supports standard form POST submissions and progressive AJAX requests.
+    """
+    user = _get_authenticated_member(request)
+    if not user:
+        msg = "Please sign in to your member account to add packages to your cart."
+        if _is_ajax_request(request):
+            return JsonResponse({
+                'status': 'auth_required',
+                'message': msg,
+                'login_url': reverse('user_login'),
+            }, status=401)
+        messages.warning(request, msg)
+        return redirect('user_login')
+
+    package = get_object_or_404(Packages, pk=pk)
+
+    try:
+        qty = int(request.POST.get('quantity', request.GET.get('quantity', 1)))
+    except (TypeError, ValueError):
+        qty = 1
+    qty = max(1, qty)
+
+    cart_item = MyCart.objects.filter(user=user, package=package, item_type='package').first()
+    if cart_item:
+        cart_item.quantity += qty
+        cart_item.price = package.price
+        cart_item.save()
+        action_msg = f"Updated '{package.title}' quantity in My Cart (Total: {cart_item.quantity})."
+    else:
+        cart_item = MyCart.objects.create(
+            user=user,
+            package=package,
+            item_type='package',
+            quantity=qty,
+            price=package.price,
+        )
+        action_msg = f"Fitness Package '{package.title}' added to My Cart!"
+
+    cart_count = _get_user_cart_count(user)
+
+    if _is_ajax_request(request):
+        return JsonResponse({
+            'status': 'success',
+            'message': action_msg,
+            'cart_count': cart_count,
+            'item_id': cart_item.id,
+            'quantity': cart_item.quantity,
+            'cart_url': reverse('my_cart'),
+        })
+
+    messages.success(request, action_msg)
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if next_url:
+        return redirect(next_url)
+    return redirect('my_cart')
+
+
+def my_cart_view(request):
+    """
+    Display all items stored in MyCart for the currently logged-in user.
+    """
+    user = _get_authenticated_member(request)
+    if not user:
+        messages.warning(request, "Please sign in to view your shopping cart.")
+        return redirect('user_login')
+
+    cart_items = MyCart.objects.filter(user=user).select_related('product', 'package').order_by('-added_at')
+    total_amount = sum((item.subtotal for item in cart_items), 0)
+    total_items_qty = sum((item.quantity for item in cart_items), 0)
+    product_count = cart_items.filter(item_type='product').count()
+    package_count = cart_items.filter(item_type='package').count()
+
+    return render(request, 'packages/my_cart.html', {
+        'user': user,
+        'cart_items': cart_items,
+        'total_amount': total_amount,
+        'total_items_qty': total_items_qty,
+        'product_count': product_count,
+        'package_count': package_count,
+        'is_user_page': True,
+    })
+
+
+def update_cart_item_view(request, item_id):
+    """
+    Increment, decrement, or set quantity of a specific MyCart entry owned by the logged-in user.
+    """
+    user = _get_authenticated_member(request)
+    if not user:
+        messages.warning(request, "Please sign in to manage your cart.")
+        return redirect('user_login')
+
+    cart_item = get_object_or_404(MyCart, pk=item_id, user=user)
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        if action == 'increment':
+            new_qty = cart_item.quantity + 1
+        elif action == 'decrement':
+            new_qty = cart_item.quantity - 1
+        else:
+            try:
+                new_qty = int(request.POST.get('quantity', cart_item.quantity))
+            except (TypeError, ValueError):
+                new_qty = cart_item.quantity
+
+        if new_qty <= 0:
+            title = cart_item.item_title
+            cart_item.delete()
+            messages.info(request, f"Removed '{title}' from your cart.")
+        else:
+            if cart_item.product and new_qty > cart_item.product.stock:
+                new_qty = cart_item.product.stock
+                messages.warning(request, f"Maximum available stock ({cart_item.product.stock}) reached for '{cart_item.item_title}'.")
+            cart_item.quantity = new_qty
+            cart_item.save()
+            messages.success(request, f"Updated quantity for '{cart_item.item_title}' to {new_qty}.")
+
+    return redirect('my_cart')
+
+
+def remove_cart_item_view(request, item_id):
+    """
+    Remove a single entry from MyCart owned by the logged-in user.
+    """
+    user = _get_authenticated_member(request)
+    if not user:
+        messages.warning(request, "Please sign in to manage your cart.")
+        return redirect('user_login')
+
+    cart_item = get_object_or_404(MyCart, pk=item_id, user=user)
+    if request.method == 'POST':
+        title = cart_item.item_title
+        cart_item.delete()
+        messages.info(request, f"Removed '{title}' from your cart.")
+    return redirect('my_cart')
+
+
+def clear_cart_view(request):
+    """
+    Remove all entries from MyCart for the logged-in user.
+    """
+    user = _get_authenticated_member(request)
+    if not user:
+        messages.warning(request, "Please sign in to manage your cart.")
+        return redirect('user_login')
+
+    if request.method == 'POST':
+        deleted_count, _ = MyCart.objects.filter(user=user).delete()
+        if deleted_count:
+            messages.info(request, "Cleared all items from your cart.")
+    return redirect('my_cart')
+

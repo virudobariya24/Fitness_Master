@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Cart ({{ total_items_qty }}) | Fitness Master{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    corePlugins: {
+      preflight: false,
+    }
+  }
+</script>
+{% endblock %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex flex-column bg-slate-50">
+
+  <!-- Top Responsive Member Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-light user-sticky-navbar py-2.5">
+    <div class="container">
+      
+      <!-- Brand Logo -->
+      <a href="{% url 'user_dashboard' %}" class="navbar-brand d-flex align-items-center gap-2 me-lg-4 text-decoration-none">
+        <div class="rounded-3 p-2 text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: linear-gradient(135deg, #0ea5e9, #0284c7);">
+          <i class="fa-solid fa-dumbbell fs-5"></i>
+        </div>
+        <span class="fw-black text-dark tracking-wide fs-5">FITNESS<span class="text-info">MASTER</span></span>
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="navbar-toggler border-0 shadow-none p-1.5" type="button" data-bs-toggle="collapse" data-bs-target="#myCartNavbar" aria-controls="myCartNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navbar Content -->
+      <div class="collapse navbar-collapse" id="myCartNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1 gap-lg-1.5 pt-2 pt-lg-0">
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'user_dashboard' %}">
+              <i class="bi bi-speedometer2 text-muted"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'packages_cards' %}?portal=user">
+              <i class="bi bi-grid-fill text-muted"></i>
+              <span>Packages Catalog</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'product_list' %}">
+              <i class="bi bi-bag-check text-muted"></i>
+              <span>Fitness Store</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'about_us' %}">
+              <i class="bi bi-info-circle-fill text-muted"></i>
+              <span>About Us</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'contact_us' %}">
+              <i class="bi bi-telephone-fill text-muted"></i>
+              <span>Contact Us</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- Right Side: Active Cart Badge + User Profile Dropdown -->
+        <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
+          <a href="{% url 'my_cart' %}" class="btn btn-primary btn-sm rounded-pill fw-bold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 shadow-sm text-nowrap" style="background-color: #0284c7; border-color: #0284c7;">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>My Cart</span>
+            <span class="badge bg-white text-primary rounded-pill ms-0.5" id="navbarCartBadge">{{ cart_count|default:0 }}</span>
+          </a>
+
+          <div class="dropdown">
+            <button class="user-profile-pill dropdown-toggle" type="button" id="cartProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 11px;">
+                {{ user.username|slice:":2"|upper }}
+              </div>
+              <span class="text-truncate" style="max-width: 130px;">{{ user.name|default:user.username }}</span>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" aria-labelledby="cartProfileDropdown" style="min-width: 250px; border: 1px solid #e2e8f0 !important;">
+              <li class="px-3 py-2.5 border-bottom bg-light rounded-3 mb-1">
+                <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10px;">Authenticated Member</small>
+                <strong class="text-dark d-block text-truncate fs-6">{{ user.name|default:user.username }}</strong>
+                <small class="text-muted d-block text-truncate" style="font-size: 11.5px;">{{ user.email }}</small>
+              </li>
+              <li><a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small" href="{% url 'user_profile' %}"><i class="bi bi-person-circle text-primary"></i> My Profile</a></li>
+              <li><a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-primary bg-primary bg-opacity-10" href="{% url 'my_cart' %}"><i class="bi bi-cart3"></i> My Cart ({{ cart_count|default:0 }})</a></li>
+              <li><a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-success" href="{% url 'user_orders' %}"><i class="bi bi-receipt"></i> My Bookings</a></li>
+              <li><hr class="dropdown-divider my-1"></li>
+              <li><a class="dropdown-item rounded-3 py-2 fw-bold text-danger d-flex align-items-center gap-2 small" href="{% url 'user_logout' %}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Flash Alert Messages (Immediately Below Navigation Header) -->
+  {% if messages %}
+    <div class="container pt-3 pb-0">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2.5 py-2.5 px-3.5 rounded-3 border mb-2" role="alert">
+          <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'danger' or message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} fs-5 flex-shrink-0"></i>
+          <div class="fw-bold small flex-grow-1">{{ message }}</div>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Hero Banner -->
+  <section class="py-4 py-lg-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+    <div class="container">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge bg-info text-dark fw-bold px-3 py-1 rounded-pill mb-2" style="font-size: 11px;">
+            <i class="bi bi-cart-check-fill me-1"></i> PERSONAL SHOPPING CART
+          </span>
+          <h1 class="h2 fw-black text-white mb-1">MyCart &mdash; {{ user.name|default:user.username }}</h1>
+          <p class="text-slate-300 small mb-0">
+            Manage your saved fitness gear, sports supplements, and gym membership packages.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'product_list' %}" class="btn btn-outline-light btn-sm rounded-pill fw-semibold px-3 py-1.5">
+            <i class="bi bi-bag-plus me-1"></i> Add Products
+          </a>
+          <a href="{% url 'packages_cards' %}?portal=user" class="btn btn-info btn-sm rounded-pill fw-bold px-3 py-1.5 text-dark">
+            <i class="bi bi-box-seam me-1"></i> Add Packages
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Cart Content -->
+  <main class="container py-4 py-lg-5 flex-grow-1">
+    {% if cart_items %}
+      <div class="row g-4">
+        
+        <!-- Left Column: Cart Entries -->
+        <div class="col-12 col-lg-8">
+          <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden" style="border: 1px solid #e2e8f0 !important;">
+            <div class="card-header bg-white border-bottom p-3.5 d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-bag-heart-fill text-primary fs-5"></i>
+                <h5 class="mb-0 fw-bold text-dark">Cart Items ({{ total_items_qty }})</h5>
+              </div>
+              <form method="post" action="{% url 'clear_cart' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill fw-semibold px-3 py-1" style="font-size: 12px;">
+                  <i class="bi bi-trash3 me-1"></i> Clear All
+                </button>
+              </form>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+              {% for item in cart_items %}
+                <div class="p-3 p-sm-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 border-bottom">
+                  
+                  <!-- Left Info -->
+                  <div class="d-flex align-items-start gap-3 flex-grow-1 min-w-0">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 text-white shadow-sm"
+                         style="width: 56px; height: 56px; background: {% if item.item_type == 'package' %}linear-gradient(135deg, #10b981, #059669){% else %}linear-gradient(135deg, #0ea5e9, #0284c7){% endif %};">
+                      {% if item.item_type == 'package' %}
+                        <i class="bi bi-box-seam-fill fs-4"></i>
+                      {% else %}
+                        <i class="fa-solid fa-dumbbell fs-4"></i>
+                      {% endif %}
+                    </div>
+
+                    <div class="min-w-0 flex-grow-1">
+                      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        {% if item.item_type == 'package' %}
+                          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5" style="font-size: 10.5px;">
+                            <i class="bi bi-stars me-1"></i>Gym Package
+                          </span>
+                        {% else %}
+                          <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill px-2 py-0.5" style="font-size: 10.5px;">
+                            <i class="bi bi-bag-check me-1"></i>Store Product
+                          </span>
+                        {% endif %}
+                        <small class="text-muted font-mono" style="font-size: 11px;">Added {{ item.added_at|date:"M d, Y" }}</small>
+                      </div>
+
+                      <h6 class="fw-bold text-dark mb-1 text-truncate">
+                        {% if item.product %}
+                          <a href="{% url 'product_detail' item.product.id %}" class="text-dark text-decoration-none hover:text-primary">{{ item.item_title }}</a>
+                        {% elif item.package %}
+                          <a href="{% url 'package_detail' item.package.id %}" class="text-dark text-decoration-none hover:text-primary">{{ item.item_title }}</a>
+                        {% else %}
+                          {{ item.item_title }}
+                        {% endif %}
+                      </h6>
+
+                      <p class="text-muted small mb-1">{{ item.item_subtitle }}</p>
+                      <div class="text-primary fw-bold small">Unit Price: ₹{{ item.price }}</div>
+                    </div>
+                  </div>
+
+                  <!-- Right Controls: Quantity + Subtotal + Remove -->
+                  <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-md-end gap-3 w-100 w-md-auto pt-2 pt-md-0 border-top border-md-0">
+                    
+                    <!-- Quantity Stepper -->
+                    <div class="d-inline-flex align-items-center border rounded-pill bg-light p-0.5">
+                      <form method="post" action="{% url 'update_cart_item' item.id %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="decrement">
+                        <button type="submit" class="btn btn-sm btn-light rounded-circle fw-bold px-2 py-0.5" aria-label="Decrease quantity">&minus;</button>
+                      </form>
+                      <span class="px-2.5 fw-bold text-dark small">{{ item.quantity }}</span>
+                      <form method="post" action="{% url 'update_cart_item' item.id %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="increment">
+                        <button type="submit" class="btn btn-sm btn-light rounded-circle fw-bold px-2 py-0.5" aria-label="Increase quantity">+</button>
+                      </form>
+                    </div>
+
+                    <!-- Item Subtotal -->
+                    <div class="text-end" style="min-width: 90px;">
+                      <small class="text-muted d-block" style="font-size: 10px;">Subtotal</small>
+                      <strong class="text-dark fs-6">₹{{ item.subtotal }}</strong>
+                    </div>
+
+                    <!-- Package Quick Book / Remove -->
+                    <div class="d-flex align-items-center gap-1.5">
+                      {% if item.package %}
+                        <a href="{% url 'package_book' item.package.id %}" class="btn btn-sm btn-success rounded-pill px-2.5 py-1 fw-bold" title="Proceed to Book Package" style="font-size: 11px;">
+                          <i class="bi bi-lightning-charge-fill"></i> Book
+                        </a>
+                      {% endif %}
+                      <form method="post" action="{% url 'remove_cart_item' item.id %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-1.5 d-inline-flex align-items-center justify-content-center" title="Remove Item" style="width: 32px; height: 32px;">
+                          <i class="bi bi-trash3"></i>
+                        </button>
+                      </form>
+                    </div>
+
+                  </div>
+
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Cart Order Summary -->
+        <div class="col-12 col-lg-4">
+          <div class="card border-0 rounded-4 shadow-sm bg-white p-4 sticky-top" style="top: 85px; border: 1px solid #e2e8f0 !important;">
+            <h5 class="fw-black text-dark mb-3 pb-2 border-bottom">
+              <i class="bi bi-receipt-cutoff text-primary me-2"></i>Cart Summary
+            </h5>
+
+            <div class="d-flex justify-content-between align-items-center mb-2 small">
+              <span class="text-muted fw-semibold">Store Products</span>
+              <span class="badge bg-info-subtle text-primary rounded-pill">{{ product_count }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2 small">
+              <span class="text-muted fw-semibold">Fitness Packages</span>
+              <span class="badge bg-success-subtle text-success rounded-pill">{{ package_count }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3 small">
+              <span class="text-muted fw-semibold">Total Quantity</span>
+              <strong class="text-dark">{{ total_items_qty }} item{{ total_items_qty|pluralize }}</strong>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border mb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-dark">Estimated Total</span>
+                <span class="fs-4 fw-black text-primary">₹{{ total_amount }}</span>
+              </div>
+              <small class="text-muted d-block mt-1" style="font-size: 11px;">
+                <i class="bi bi-check-circle-fill text-success me-1"></i>Inclusive of GST &amp; Gym Member benefits
+              </small>
+            </div>
+
+            <div class="d-grid gap-2">
+              <a href="{% url 'product_list' %}" class="btn btn-outline-primary fw-bold rounded-pill py-2">
+                <i class="bi bi-bag-plus me-1"></i> Continue Shopping Products
+              </a>
+              <a href="{% url 'packages_cards' %}?portal=user" class="btn btn-primary fw-bold rounded-pill py-2 shadow-sm" style="background-color: #0284c7; border-color: #0284c7;">
+                <i class="bi bi-box-seam me-1"></i> Explore Fitness Packages
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    {% else %}
+      <!-- Empty Cart State -->
+      <div class="card border-0 rounded-4 shadow-sm bg-white p-5 text-center mx-auto" style="max-width: 620px; border: 1px solid #e2e8f0 !important;">
+        <div class="rounded-circle bg-primary bg-opacity-10 text-primary mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 76px; height: 76px;">
+          <i class="bi bi-cart-x fs-1"></i>
+        </div>
+        <h4 class="fw-black text-dark mb-2">Your Cart Is Empty</h4>
+        <p class="text-muted small mb-4">
+          Browse our Fitness Store supplements &amp; equipment or explore our Gym Membership Packages and click <strong>Add to Cart</strong> to save items here.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2.5">
+          <a href="{% url 'product_list' %}" class="btn btn-primary fw-bold rounded-pill px-4 py-2 shadow-sm" style="background-color: #0284c7; border-color: #0284c7;">
+            <i class="bi bi-bag-check-fill me-1.5"></i> Browse Fitness Store
+          </a>
+          <a href="{% url 'packages_cards' %}?portal=user" class="btn btn-outline-primary fw-bold rounded-pill px-4 py-2">
+            <i class="bi bi-box-seam me-1.5"></i> Browse Packages
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </main>
+
+  <!-- User Panel Footer -->
+  {% include 'includes/user_footer.html' %}
+
+</div>
+{% endblock %}
