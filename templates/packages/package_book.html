@@ -36,9 +36,11 @@
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18), 0 10px 25px -5px rgba(14, 165, 233, 0.2);
   }
 
-  .summary-card {
-    position: sticky;
-    top: 90px;
+  @media (min-width: 992px) {
+    .summary-card {
+      position: sticky;
+      top: 90px;
+    }
   }
 </style>
 {% endblock %}
@@ -95,7 +97,7 @@
         </ul>
 
         <!-- Right Side: Member Actions -->
-        <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
+        <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
           <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3 d-inline-flex align-items-center gap-1.5 text-nowrap">
             <i class="bi bi-cart3"></i> View Cart <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
           </a>

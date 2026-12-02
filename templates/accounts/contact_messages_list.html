@@ -80,8 +80,8 @@
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
         
         <!-- Search Input -->
-        <form method="get" action="{% url 'admin_contact_messages' %}" class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 500px;">
-          <div class="input-group">
+        <form method="get" action="{% url 'admin_contact_messages' %}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" style="max-width: 500px; min-width: 0;">
+          <div class="input-group flex-grow-1" style="min-width: 200px;">
             <span class="input-group-text bg-light text-muted border-end-0">
               <i class="bi bi-search"></i>
             </span>
@@ -99,7 +99,7 @@
         </form>
 
         <!-- Status Filter Buttons -->
-        <div class="btn-group" role="group" aria-label="Status filters">
+        <div class="btn-group flex-wrap" role="group" aria-label="Status filters">
           <a href="{% url 'admin_contact_messages' %}{% if search_query %}?q={{ search_query }}{% endif %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %} fw-semibold">
             All ({{ total_messages }})
           </a>

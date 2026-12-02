@@ -3,6 +3,22 @@
 {% block title %}Admin Dashboard | Fitness Master{% endblock %}
 {% block page_heading %}Admin Dashboard Overview{% endblock %}
 
+{% block extra_css %}
+<style>
+  @media (max-width: 575.98px) {
+    #analyticsChartsSection canvas {
+      max-height: 240px !important;
+    }
+    #packagesSection .fm-card-header,
+    #adminsSection .fm-card-header,
+    #usersSection .fm-card-header {
+      flex-direction: column;
+      align-items: flex-start !important;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid px-0">
 

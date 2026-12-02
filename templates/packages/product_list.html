@@ -238,7 +238,7 @@
 
         <!-- Right Side KPI Widget -->
         <div class="col-lg-4 text-lg-end">
-          <div class="inline-block p-4 sm:p-5 rounded-2xl bg-white/5 backdrop-blur-lg border border-white/10 shadow-xl text-start min-w-[240px]">
+          <div class="d-inline-block p-4 sm:p-5 rounded-2xl bg-white/5 backdrop-blur-lg border border-white/10 shadow-xl text-start w-100 w-sm-auto" style="max-width: 280px;">
             <div class="text-slate-400 text-xs uppercase tracking-wider font-semibold mb-1">Catalog Inventory</div>
             <div class="text-4xl font-black text-sky-400" id="totalInventoryBadge">{{ total_products }} Items</div>
             <div class="text-xs text-slate-300 mt-1 flex items-center gap-1">
@@ -253,7 +253,7 @@
   <!-- =========================================================================
        SEARCH, FILTER & SORT TOOLBAR
        ========================================================================= -->
-  <section class="bg-white border-b border-slate-200 py-3.5 shadow-sm sticky top-[68px] z-30">
+  <section class="bg-white border-b border-slate-200 py-3.5 shadow-sm md:sticky md:top-[68px] z-30">
     <div class="container">
       <div class="row g-3 align-items-center">
         
@@ -275,16 +275,16 @@
         <!-- Quick Filter Pills -->
         <div class="col-12 col-md-6 col-lg-4">
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 pb-md-0" id="categoryFilterContainer">
-            <button type="button" class="category-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-sky-600 text-white shadow-sm border border-sky-600" data-filter="all">
+            <button type="button" class="category-filter-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-sky-600 text-white shadow-sm border border-sky-600" data-filter="all">
               All Items ({{ total_products }})
             </button>
-            <button type="button" class="category-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" data-filter="protein">
+            <button type="button" class="category-filter-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" data-filter="protein">
               Nutrition
             </button>
-            <button type="button" class="category-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" data-filter="gear">
+            <button type="button" class="category-filter-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" data-filter="gear">
               Equipment
             </button>
-            <button type="button" class="category-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" data-filter="accessories">
+            <button type="button" class="category-filter-btn whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" data-filter="accessories">
               Accessories
             </button>
           </div>

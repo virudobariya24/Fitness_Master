@@ -371,6 +371,41 @@
       border: 1px solid rgba(14, 165, 233, 0.3);
     }
 
+    /* Extra Bold Utility for Bootstrap-Only Templates */
+    .fw-black {
+      font-weight: 900 !important;
+    }
+
+    /* Global Mobile Dropdown & Typography Safety */
+    @media (max-width: 575.98px) {
+      .dropdown-menu {
+        max-width: calc(100vw - 1.5rem) !important;
+        min-width: 210px !important;
+      }
+      .display-4 {
+        font-size: 1.85rem !important;
+      }
+      .display-5 {
+        font-size: 1.65rem !important;
+      }
+      .display-6 {
+        font-size: 1.45rem !important;
+      }
+      .btn-group {
+        flex-wrap: wrap !important;
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .user-sticky-navbar .navbar-collapse .ms-lg-auto {
+        flex-wrap: wrap !important;
+        border-top: 1px solid #e2e8f0;
+        margin-top: 0.5rem;
+        padding-top: 0.75rem !important;
+        padding-bottom: 0.25rem;
+      }
+    }
+
     /* =========================================================================
        USER PANEL FIXED / STICKY HEADER STYLING
        ========================================================================= */
