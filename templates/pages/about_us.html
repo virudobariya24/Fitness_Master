@@ -61,6 +61,11 @@
         <!-- Right Side Actions -->
         <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
           {% if request.session.is_user_authenticated %}
+            <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 text-nowrap">
+              <i class="bi bi-cart3"></i>
+              <span>View Cart</span>
+              <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
+            </a>
             <!-- Member Profile Dropdown -->
             <div class="dropdown">
               <button class="user-profile-pill dropdown-toggle" type="button" id="aboutProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false">

@@ -60,6 +60,11 @@
 
         <!-- Right Side User Dropdown -->
         <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
+          <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 text-nowrap">
+            <i class="bi bi-cart3"></i>
+            <span>View Cart</span>
+            <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
+          </a>
           <div class="dropdown">
             <button class="user-profile-pill dropdown-toggle" type="button" id="ordersProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
               <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 11px;">
@@ -80,6 +85,11 @@
               <li>
                 <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small" href="{% url 'user_profile' %}">
                   <i class="bi bi-person-circle text-primary"></i> My Profile
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-info" href="{% url 'my_cart' %}">
+                  <i class="bi bi-cart3"></i> View Cart ({{ cart_count|default:0 }})
                 </a>
               </li>
               <li>

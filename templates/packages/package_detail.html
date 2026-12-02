@@ -302,6 +302,11 @@
         <!-- Right Side User Authentication Controls -->
         <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
           {% if request.session.is_user_authenticated %}
+          <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 text-nowrap">
+            <i class="bi bi-cart3"></i>
+            <span>View Cart</span>
+            <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
+          </a>
           <!-- Member Profile Dropdown -->
           <div class="dropdown">
             <button
@@ -330,6 +335,12 @@
                 <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small"
                   href="{% url 'user_profile' %}">
                   <i class="bi bi-person-circle text-primary"></i> My Profile
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-info"
+                  href="{% url 'my_cart' %}">
+                  <i class="bi bi-cart3"></i> View Cart ({{ cart_count|default:0 }})
                 </a>
               </li>
               <li>
@@ -577,6 +588,17 @@
                 <a href="{% url 'packages_cards' %}" class="btn btn-outline-secondary fw-semibold px-3 py-2 rounded-3">
                   &larr; All Packages
                 </a>
+
+                <!-- Add Package to MyCart -->
+                <form method="post" action="{% url 'add_package_to_cart' package.id %}" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-outline-primary fw-bold px-3 py-2 rounded-3 d-inline-flex align-items-center gap-1.5">
+                    <i class="bi bi-cart-plus-fill"></i>
+                    <span>Add to Cart</span>
+                  </button>
+                </form>
 
                 <!-- Conditional Rendering: Task 3 (Visible only if user is logged in) -->
                 {% if is_member_authenticated %}

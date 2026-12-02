@@ -198,8 +198,13 @@
           </li>
         </ul>
 
-        <!-- Right Side: Member Profile Dropdown -->
+        <!-- Right Side: View Cart Badge + Member Profile Dropdown -->
         <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
+          <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 text-nowrap">
+            <i class="bi bi-cart3"></i>
+            <span>View Cart</span>
+            <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
+          </a>
 
           <!-- Member Profile Dropdown Menu -->
           <div class="dropdown">
@@ -222,6 +227,11 @@
               <li>
                 <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-primary" href="{% url 'user_profile' %}">
                   <i class="bi bi-person-circle"></i> My Profile
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-info" href="{% url 'my_cart' %}">
+                  <i class="bi bi-cart3"></i> View Cart ({{ cart_count|default:0 }})
                 </a>
               </li>
               <li>
@@ -708,9 +718,17 @@
 
                 </div>
 
-                <!-- Card Action Footer: View More Button -->
-                <div class="pt-3 mt-auto">
-                  <a href="{% url 'package_detail' package.pk %}" class="btn btn-outline-primary fw-bold w-100 d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm rounded-3">
+                <!-- Card Action Footer: Add to Cart + View More Button -->
+                <div class="pt-3 mt-auto d-flex flex-column flex-sm-row gap-2">
+                  <form method="post" action="{% url 'add_package_to_cart' package.pk %}" class="flex-grow-1 m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-success fw-bold w-100 d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm rounded-3" style="background: linear-gradient(135deg, #10b981, #059669); border-color: #059669;">
+                      <i class="bi bi-cart-plus-fill"></i> Add to Cart
+                    </button>
+                  </form>
+                  <a href="{% url 'package_detail' package.pk %}" class="btn btn-outline-primary fw-bold flex-grow-1 d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm rounded-3">
                     <i class="bi bi-eye-fill"></i> View More Details &rarr;
                   </a>
                 </div>

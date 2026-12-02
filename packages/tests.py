@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
 from accounts.models import User
-from packages.models import Packages, Order, Product_details
+from packages.models import Packages, Order, Product_details, MyCart
 
 AdminModel = get_user_model()
 
@@ -551,5 +551,178 @@ class ProductDetailViewTests(TestCase):
         url = reverse('product_detail', args=[999999])
         resp = self.client.get(url)
         self.assertEqual(resp.status_code, 404)
+
+
+class MyCartAndViewCartTests(TestCase):
+    """
+    Tests for:
+    (1) User model and MyCart model with relevant fields.
+    (2) 'Add to Cart' buttons on both product and package views.
+    (3) Creating MyCart entry tied to logged-in user when clicked.
+    (4) 'View Cart' page showing all current items with quantity, unit price, and total price.
+    (5) Updating item quantity, removing items, clearing cart, and Bootstrap responsive layout.
+    """
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create(
+            name="Aarav Mehta",
+            username="aaravmehta",
+            email="aarav@example.com",
+            password=make_password("Pass1234")
+        )
+        self.other_user = User.objects.create(
+            name="Neha Patel",
+            username="nehapatel",
+            email="neha@example.com",
+            password=make_password("Pass1234")
+        )
+        self.product = Product_details.objects.create(
+            product="Gold Standard Whey 2kg",
+            detail="24g pure whey protein isolate per scoop with digestive enzymes.",
+            price=4500.00,
+            stock=10
+        )
+        self.package = Packages.objects.create(
+            title="Titanium Elite Plan",
+            price=2999.00,
+            duration="3 Months",
+            access_hours="24/7 Access",
+            instruments="Olympic Racks, Turf Zone, Recovery Lounge",
+            classes_per_week="Unlimited Classes",
+            membership_duration="Quarterly",
+            drinking_package="Hydration + Protein Bar",
+            personal_instructor="Dedicated Coach"
+        )
+
+    def _login_member(self, user=None):
+        u = user or self.user
+        session = self.client.session
+        session['user_id'] = u.id
+        session['user_username'] = u.username
+        session['user_name'] = u.name
+        session['user_email'] = u.email
+        session['is_user_authenticated'] = True
+        session.save()
+
+    def test_mycart_model_fields_and_auto_defaults(self):
+        """MyCart model saves user, product/package, item_type, quantity, price and computes subtotal"""
+        prod_item = MyCart.objects.create(user=self.user, product=self.product, quantity=2)
+        self.assertEqual(prod_item.item_type, 'product')
+        self.assertEqual(float(prod_item.price), 4500.00)
+        self.assertEqual(float(prod_item.subtotal), 9000.00)
+        self.assertEqual(prod_item.item_title, "Gold Standard Whey 2kg")
+
+        pkg_item = MyCart.objects.create(user=self.user, package=self.package, quantity=1)
+        self.assertEqual(pkg_item.item_type, 'package')
+        self.assertEqual(float(pkg_item.price), 2999.00)
+        self.assertEqual(float(pkg_item.subtotal), 2999.00)
+        self.assertEqual(pkg_item.item_title, "Titanium Elite Plan")
+
+    def test_add_to_cart_buttons_present_on_product_and_package_views(self):
+        """Add to Cart buttons exist on product list, product detail, package cards, package detail, and user dashboard"""
+        self._login_member()
+
+        resp_plist = self.client.get(reverse('product_list'))
+        self.assertContains(resp_plist, reverse('add_product_to_cart', args=[self.product.id]))
+        self.assertContains(resp_plist, 'Add to Cart')
+
+        resp_pdetail = self.client.get(reverse('product_detail', args=[self.product.id]))
+        self.assertContains(resp_pdetail, reverse('add_product_to_cart', args=[self.product.id]))
+        self.assertContains(resp_pdetail, 'Add to Cart')
+
+        resp_cards = self.client.get(reverse('packages_cards'))
+        self.assertContains(resp_cards, reverse('add_package_to_cart', args=[self.package.id]))
+        self.assertContains(resp_cards, 'Add to Cart')
+
+        resp_pkg_detail = self.client.get(reverse('package_detail', args=[self.package.id]))
+        self.assertContains(resp_pkg_detail, reverse('add_package_to_cart', args=[self.package.id]))
+        self.assertContains(resp_pkg_detail, 'Add to Cart')
+
+        resp_dash = self.client.get(reverse('user_dashboard'))
+        self.assertContains(resp_dash, reverse('add_package_to_cart', args=[self.package.id]))
+        self.assertContains(resp_dash, 'Add to Cart')
+
+    def test_unauthenticated_add_to_cart_redirects_to_login(self):
+        """Anonymous user clicking Add to Cart is redirected to login and no MyCart row is created"""
+        resp = self.client.post(reverse('add_product_to_cart', args=[self.product.id]), {'quantity': 1})
+        self.assertRedirects(resp, reverse('user_login'))
+        self.assertEqual(MyCart.objects.count(), 0)
+
+        resp2 = self.client.post(reverse('add_package_to_cart', args=[self.package.id]), {'quantity': 1})
+        self.assertRedirects(resp2, reverse('user_login'))
+        self.assertEqual(MyCart.objects.count(), 0)
+
+    def test_logged_in_user_can_add_product_and_package_to_mycart(self):
+        """Clicking Add to Cart creates MyCart entry tied to logged-in user and increments duplicate adds"""
+        self._login_member()
+
+        # Add product qty=2
+        resp1 = self.client.post(reverse('add_product_to_cart', args=[self.product.id]), {'quantity': 2})
+        self.assertEqual(resp1.status_code, 302)
+        item = MyCart.objects.get(user=self.user, product=self.product)
+        self.assertEqual(item.quantity, 2)
+
+        # Add same product qty=3 -> increments to 5
+        self.client.post(reverse('add_product_to_cart', args=[self.product.id]), {'quantity': 3})
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 5)
+
+        # Add package
+        resp2 = self.client.post(reverse('add_package_to_cart', args=[self.package.id]), {'quantity': 1})
+        self.assertEqual(resp2.status_code, 302)
+        pkg_item = MyCart.objects.get(user=self.user, package=self.package)
+        self.assertEqual(pkg_item.quantity, 1)
+        self.assertEqual(MyCart.objects.filter(user=self.user).count(), 2)
+
+    def test_view_cart_displays_items_quantities_and_total_price(self):
+        """View Cart page renders Bootstrap responsive layout with item quantities and total price"""
+        self._login_member()
+        MyCart.objects.create(user=self.user, product=self.product, quantity=2)   # 9000.00
+        MyCart.objects.create(user=self.user, package=self.package, quantity=1)   # 2999.00
+
+        resp = self.client.get(reverse('my_cart'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, 'packages/my_cart.html')
+        self.assertContains(resp, 'View Cart')
+        self.assertContains(resp, 'Gold Standard Whey 2kg')
+        self.assertContains(resp, 'Titanium Elite Plan')
+        self.assertContains(resp, '11999.00')
+        self.assertContains(resp, 'bootstrap.min.css')
+
+    def test_update_quantity_and_remove_cart_item(self):
+        """Users can increment, decrement, set exact quantity, remove item, and clear cart; other users are isolated"""
+        self._login_member()
+        item = MyCart.objects.create(user=self.user, product=self.product, quantity=2)
+        other_item = MyCart.objects.create(user=self.other_user, product=self.product, quantity=1)
+
+        # Increment -> 3
+        self.client.post(reverse('update_cart_item', args=[item.id]), {'action': 'increment'})
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 3)
+
+        # Decrement -> 2
+        self.client.post(reverse('update_cart_item', args=[item.id]), {'action': 'decrement'})
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 2)
+
+        # Explicit set -> 6
+        self.client.post(reverse('update_cart_item', args=[item.id]), {'action': 'set', 'quantity': 6})
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 6)
+
+        # Cannot update another user's cart item
+        resp_forbidden = self.client.post(reverse('update_cart_item', args=[other_item.id]), {'action': 'increment'})
+        self.assertEqual(resp_forbidden.status_code, 404)
+
+        # Remove item
+        self.client.post(reverse('remove_cart_item', args=[item.id]))
+        self.assertFalse(MyCart.objects.filter(pk=item.id).exists())
+
+        # Clear cart leaves other user's cart untouched
+        MyCart.objects.create(user=self.user, package=self.package, quantity=1)
+        self.client.post(reverse('clear_cart'))
+        self.assertEqual(MyCart.objects.filter(user=self.user).count(), 0)
+        self.assertEqual(MyCart.objects.filter(user=self.other_user).count(), 1)
+
 
 
