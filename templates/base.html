@@ -508,6 +508,34 @@
         padding: 0.3rem 0.6rem !important;
       }
     }
+
+    /* User Profile Dropdown: Smooth Mouse Hover + Click Support on Desktop */
+    @media (min-width: 992px) {
+      .user-sticky-navbar .dropdown:has(.user-profile-pill) {
+        position: relative;
+        padding-bottom: 6px;
+        margin-bottom: -6px;
+      }
+      .user-sticky-navbar .dropdown:has(.user-profile-pill) > .dropdown-menu {
+        display: block;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        right: 0 !important;
+        left: auto !important;
+        top: 100% !important;
+        margin-top: 0 !important;
+        transform: translateY(6px);
+        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+      }
+      .user-sticky-navbar .dropdown:has(.user-profile-pill):hover > .dropdown-menu,
+      .user-sticky-navbar .dropdown:has(.user-profile-pill) > .dropdown-menu.show {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+    }
   </style>
   {% block extra_css %}{% endblock %}
   <script>

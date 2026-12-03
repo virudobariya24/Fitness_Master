@@ -211,19 +211,15 @@
           </li>
         </ul>
 
-        <!-- Right Side: My Orders + View Cart Badge + Member Profile Dropdown -->
+        <!-- Right Side: View Cart Badge + Member Profile Dropdown -->
         <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto flex-shrink-0">
-          <a href="{% url 'user_orders' %}" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold px-3 py-1 d-inline-flex align-items-center gap-2 text-nowrap">
-            <i class="bi bi-receipt text-success"></i>
-            <span>My Orders</span>
-          </a>
           <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3 py-1 d-inline-flex align-items-center gap-2 text-nowrap">
             <i class="bi bi-cart3"></i>
             <span>View Cart</span>
             <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
           </a>
 
-          <!-- Member Profile Dropdown Menu -->
+          <!-- Member Profile Dropdown Menu (Hover & Click) -->
           <div class="dropdown">
             <button class="user-profile-pill dropdown-toggle" type="button" id="userProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
               <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 11px;">
@@ -232,7 +228,7 @@
               <span class="text-truncate" style="max-width: 130px;">{{ user.name|default:user.username }}</span>
             </button>
 
-            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" aria-labelledby="userProfileDropdown" style="min-width: 260px; border: 1px solid #e2e8f0 !important;">
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2" aria-labelledby="userProfileDropdown" style="min-width: 260px; border: 1px solid #e2e8f0 !important;">
               <li class="px-3 py-2.5 border-bottom bg-light rounded-3 mb-1">
                 <div class="d-flex align-items-center justify-content-between mb-1">
                   <small class="text-muted fw-bold text-uppercase" style="font-size: 10px;">Authenticated Member</small>
@@ -252,13 +248,8 @@
                 </a>
               </li>
               <li>
-                <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small" href="{% url 'user_orders' %}">
-                  <i class="bi bi-receipt text-success"></i> My Bookings
-                </a>
-              </li>
-              <li>
-                <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small" href="{% url 'packages_cards' %}?portal=user">
-                  <i class="bi bi-box-seam text-info"></i> Browse Packages
+                <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-success" href="{% url 'user_orders' %}">
+                  <i class="bi bi-receipt"></i> My Orders
                 </a>
               </li>
               <li><hr class="dropdown-divider my-1"></li>
