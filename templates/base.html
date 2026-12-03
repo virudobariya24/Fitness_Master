@@ -471,15 +471,41 @@
 
     /* Prevent User Navbar from wrapping and breaking into multiple lines on desktop */
     @media (min-width: 992px) {
+      .user-sticky-navbar > .container,
+      .user-sticky-navbar > .container-fluid {
+        max-width: 1360px !important;
+      }
       .user-sticky-navbar .navbar-collapse {
         flex-wrap: nowrap !important;
       }
       .user-sticky-navbar .navbar-nav {
-        gap: 0.35rem !important;
+        gap: 0.25rem !important;
+        flex-wrap: nowrap !important;
       }
       .user-sticky-navbar .navbar-nav .nav-link {
-        font-size: 13.5px !important;
+        font-size: 13px !important;
         padding: 0.35rem 0.65rem !important;
+        white-space: nowrap !important;
+      }
+      .user-sticky-navbar .navbar-collapse .ms-lg-auto {
+        flex-wrap: nowrap !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+      }
+    }
+
+    @media (min-width: 992px) and (max-width: 1279.98px) {
+      .user-sticky-navbar .navbar-brand {
+        margin-right: 0.75rem !important;
+      }
+      .user-sticky-navbar .navbar-nav .nav-link {
+        font-size: 12.5px !important;
+        padding: 0.32rem 0.5rem !important;
+        gap: 0.3rem !important;
+      }
+      .user-sticky-navbar .navbar-collapse .ms-lg-auto .btn {
+        font-size: 12px !important;
+        padding: 0.3rem 0.6rem !important;
       }
     }
   </style>

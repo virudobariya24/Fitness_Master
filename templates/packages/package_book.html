@@ -97,8 +97,8 @@
         </ul>
 
         <!-- Right Side: Member Actions -->
-        <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
-          <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3 d-inline-flex align-items-center gap-1.5 text-nowrap">
+        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto flex-shrink-0">
+          <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3 py-1 d-inline-flex align-items-center gap-2 text-nowrap">
             <i class="bi bi-cart3"></i> View Cart <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
           </a>
           <a href="{% url 'user_orders' %}" class="btn btn-outline-secondary btn-sm fw-semibold rounded-pill px-3">
