@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
 from accounts.models import User
-from packages.models import Packages, Order, Product_details, MyCart
+from packages.models import Packages, Product, Order, Product_details, MyCart
 
 AdminModel = get_user_model()
 
@@ -723,6 +723,126 @@ class MyCartAndViewCartTests(TestCase):
         self.client.post(reverse('clear_cart'))
         self.assertEqual(MyCart.objects.filter(user=self.user).count(), 0)
         self.assertEqual(MyCart.objects.filter(user=self.other_user).count(), 1)
+
+
+class ProductAndLoggedInUserOrdersTests(TestCase):
+    """
+    Tests for:
+    (1) User model (name, email, password), Product model (name, price, date, payment_type),
+        and Order model with product/package relations.
+    (2) Creating at least 3 sample orders via Django Admin (/django-admin/).
+    (3) View to retrieve and list all orders for the logged-in user with search, filters, and receipt.
+    """
+    def setUp(self):
+        self.client = Client()
+        self.admin = AdminModel.objects.create_superuser(
+            username='admin_orders_tester',
+            email='admintester@fitnessmaster.com',
+            password='AdminPass123'
+        )
+        self.user = User.objects.create(
+            name="Rohan Verma",
+            username="rohanverma",
+            email="rohan@example.com",
+            password=make_password("Pass1234")
+        )
+        self.other_user = User.objects.create(
+            name="Simran Kaur",
+            username="simrankaur",
+            email="simran@example.com",
+            password=make_password("Pass1234")
+        )
+        self.prod1 = Product.objects.create(
+            name="Nitro Whey Isolate 2kg",
+            price=4299.00,
+            date="2026-12-01",
+            payment_type="UPI"
+        )
+        self.prod2 = Product.objects.create(
+            name="Adjustable Dumbbell 24kg",
+            price=6499.00,
+            date="2026-12-02",
+            payment_type="Card"
+        )
+        self.prod3 = Product.objects.create(
+            name="Smart Bio-Band Tracker",
+            price=1999.00,
+            date="2026-12-03",
+            payment_type="Cash on Arrival"
+        )
+
+    def _login_member(self, user=None):
+        u = user or self.user
+        session = self.client.session
+        session['user_id'] = u.id
+        session['user_username'] = u.username
+        session['user_name'] = u.name
+        session['user_email'] = u.email
+        session['is_user_authenticated'] = True
+        session.save()
+
+    def test_product_model_and_order_autofill(self):
+        """Product stores name, price, date, payment_type and Order auto-populates fields on save"""
+        order = Order.objects.create(user=self.user, product=self.prod1, quantity=2)
+        self.assertTrue(order.order_number.startswith('ORD-'))
+        self.assertEqual(order.package_title, "Nitro Whey Isolate 2kg")
+        self.assertEqual(float(order.package_price), 8598.00)
+        self.assertEqual(order.payment_method, "UPI")
+        self.assertEqual(order.order_type, "Product Order")
+
+    def test_create_three_orders_via_django_admin_and_list_for_logged_in_user(self):
+        """Admin can add 3 sample orders via /django-admin/ and logged-in user sees only their orders"""
+        self.client.force_login(self.admin)
+
+        for idx, prod in enumerate([self.prod1, self.prod2, self.prod3], start=1):
+            resp = self.client.post('/django-admin/packages/order/add/', {
+                'user': str(self.user.id),
+                'product': str(prod.id),
+                'package': '',
+                'quantity': '1',
+                'order_number': f'ORD-TEST-00{idx}',
+                'package_title': '',
+                'package_price': '',
+                'package_duration': 'Standard Order',
+                'status': 'Confirmed' if idx < 3 else 'Pending',
+                'payment_status': 'Paid' if idx < 3 else 'Pending',
+                'payment_method': prod.payment_type,
+                'notes': f'Sample admin order #{idx}',
+            })
+            self.assertEqual(resp.status_code, 302)
+
+        # Other user's order must NOT show up for self.user
+        Order.objects.create(user=self.other_user, product=self.prod1, quantity=1, order_number='ORD-OTHER-999')
+
+        # Log in as member self.user
+        self.client.logout()
+        self._login_member(self.user)
+
+        # Test both /user/orders/ and /orders/
+        for url in [reverse('user_orders'), reverse('orders_list')]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            self.assertTemplateUsed(resp, 'accounts/user_orders.html')
+            self.assertContains(resp, 'Nitro Whey Isolate 2kg')
+            self.assertContains(resp, 'Adjustable Dumbbell 24kg')
+            self.assertContains(resp, 'Smart Bio-Band Tracker')
+            self.assertContains(resp, 'ORD-TEST-001')
+            self.assertContains(resp, 'ORD-TEST-002')
+            self.assertContains(resp, 'ORD-TEST-003')
+            self.assertNotContains(resp, 'ORD-OTHER-999')
+
+        # Test status filtering
+        resp_pending = self.client.get(reverse('user_orders') + '?status=Pending')
+        self.assertContains(resp_pending, 'ORD-TEST-003')
+        self.assertNotContains(resp_pending, 'ORD-TEST-001')
+
+        # Test printable receipt renders cleanly for Product Order (package is None)
+        prod_order = Order.objects.get(order_number='ORD-TEST-001')
+        resp_receipt = self.client.get(reverse('user_order_detail', args=[prod_order.id]))
+        self.assertEqual(resp_receipt.status_code, 200)
+        self.assertContains(resp_receipt, 'Nitro Whey Isolate 2kg')
+        self.assertContains(resp_receipt, 'Product Order Summary')
+
 
 
 

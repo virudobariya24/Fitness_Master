@@ -1,4 +1,6 @@
+import random
 from django.db import models
+from django.utils import timezone
 
 
 class Packages(models.Model):
@@ -71,20 +73,68 @@ class Packages(models.Model):
         return f"{self.title} (₹{self.price}) - {self.duration}"
 
 
+class Product(models.Model):
+    """
+    Task (1): Product model with fields:
+    - name: Name of the product
+    - price: Product price in Indian Rupees (₹)
+    - date: Product purchase/listing date
+    - payment_type: Payment mode ('UPI', 'Online (Razorpay)', 'Card', 'Net Banking', 'Cash')
+    """
+    PAYMENT_TYPE_CHOICES = [
+        ('UPI', 'UPI (GPay / PhonePe / Paytm)'),
+        ('Online (Razorpay)', 'Online (Razorpay)'),
+        ('Card', 'Credit / Debit Card'),
+        ('Net Banking', 'Net Banking'),
+        ('Cash on Arrival', 'Cash on Arrival'),
+    ]
+
+    name = models.CharField(
+        max_length=200,
+        verbose_name="Product Name"
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        verbose_name="Price (₹)"
+    )
+    date = models.DateField(
+        default=timezone.localdate,
+        verbose_name="Date"
+    )
+    payment_type = models.CharField(
+        max_length=50,
+        choices=PAYMENT_TYPE_CHOICES,
+        default='UPI',
+        verbose_name="Payment Type"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Product"
+        verbose_name_plural = "Products"
+        ordering = ['-date', '-id']
+
+    def __str__(self):
+        return f"{self.name} - ₹{self.price} ({self.payment_type})"
+
+
 class Order(models.Model):
     """
-    Task (1): Order model representing a member's package booking.
+    Task (1): Order model representing a member's package booking or product order.
     Fields:
     - user: Foreign key to custom User model
-    - package: The booked fitness package
-    - order_number: Unique tracking reference (e.g. ORD-20261125-1234)
-    - package_title: Snapshot of package title at booking time
-    - package_price: Snapshot of package price at booking time (in Indian Rupees ₹)
-    - package_duration: Snapshot of package duration
+    - package: Nullable foreign key to booked fitness package
+    - product: Nullable foreign key to ordered Product
+    - quantity: Number of units ordered
+    - order_number: Unique tracking reference (e.g. ORD-20261203-1234)
+    - package_title: Snapshot of package/product title
+    - package_price: Snapshot of total price paid (₹)
+    - package_duration: Snapshot of package duration or 'Product Order'
     - booking_date: Timestamp of order placement
-    - status: Current order status ('Confirmed', 'Active', 'Completed', 'Cancelled')
+    - status: Current order status ('Confirmed', 'Active', 'Pending', 'Completed', 'Cancelled')
     - payment_status: Payment state ('Paid', 'Pending', 'Refunded')
-    - payment_method: Payment mode (e.g. 'UPI / Online Payment', 'Credit/Debit Card')
+    - payment_method: Payment mode / payment_type snapshot
     - notes: Optional member or admin remarks
     """
     STATUS_CHOICES = [
@@ -111,29 +161,49 @@ class Order(models.Model):
         Packages,
         on_delete=models.CASCADE,
         related_name='orders',
+        null=True,
+        blank=True,
         verbose_name="Fitness Package"
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        related_name='orders',
+        null=True,
+        blank=True,
+        verbose_name="Product Item"
+    )
+    quantity = models.PositiveIntegerField(
+        default=1,
+        verbose_name="Quantity"
     )
     order_number = models.CharField(
         max_length=64,
         unique=True,
+        blank=True,
         verbose_name="Order Reference Number"
     )
     package_title = models.CharField(
         max_length=150,
-        verbose_name="Package Title"
+        blank=True,
+        verbose_name="Order Item / Package Title"
     )
     package_price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name="Price Paid (₹)"
+        null=True,
+        blank=True,
+        verbose_name="Total Price Paid (₹)"
     )
     package_duration = models.CharField(
         max_length=80,
-        verbose_name="Package Duration"
+        blank=True,
+        default='Standard Order',
+        verbose_name="Duration / Type"
     )
     booking_date = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Booking Timestamp"
+        verbose_name="Order Date & Time"
     )
     status = models.CharField(
         max_length=30,
@@ -177,9 +247,36 @@ class Order(models.Model):
     )
 
     class Meta:
-        verbose_name = "Package Booking Order"
-        verbose_name_plural = "Package Booking Orders"
+        verbose_name = "Order"
+        verbose_name_plural = "Orders"
         ordering = ['-booking_date']
+
+    def save(self, *args, **kwargs):
+        if not self.order_number:
+            self.order_number = f"ORD-{timezone.now().strftime('%Y%m%d')}-{random.randint(1000, 9999)}"
+        if self.package:
+            if not self.package_title:
+                self.package_title = self.package.title
+            if self.package_price is None:
+                self.package_price = self.package.price * max(1, self.quantity)
+            if not self.package_duration or self.package_duration == 'Standard Order':
+                self.package_duration = self.package.duration
+        elif self.product:
+            if not self.package_title:
+                self.package_title = self.product.name
+            if self.package_price is None:
+                self.package_price = self.product.price * max(1, self.quantity)
+            if not self.package_duration or self.package_duration == 'Standard Order':
+                self.package_duration = f"Qty: {self.quantity} Unit(s)"
+            if self.payment_method == 'UPI / Online Payment' and self.product.payment_type:
+                self.payment_method = self.product.payment_type
+        if self.package_price is None:
+            self.package_price = 0
+        super().save(*args, **kwargs)
+
+    @property
+    def order_type(self):
+        return 'Product Order' if self.product_id and not self.package_id else 'Package Membership'
 
     def __str__(self):
         return f"Order #{self.order_number} - {self.user.username} ({self.package_title})"

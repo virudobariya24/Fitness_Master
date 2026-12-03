@@ -1,66 +1,170 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}My Package Bookings | Fitness Master{% endblock %}
+{% block title %}My Orders ({{ total_orders }}) | Fitness Master{% endblock %}
+
+{% block extra_css %}
+<style>
+  .orders-hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #0369a1 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .orders-hero-glow {
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.25) 0%, rgba(14, 165, 233, 0) 70%);
+    pointer-events: none;
+  }
+  .order-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    padding: 1.15rem 1.25rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .order-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.1);
+  }
+  .order-kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.35rem;
+  }
+  .orders-panel-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem;
+    box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+  .orders-table thead th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.9rem 1rem;
+  }
+  .orders-table tbody tr {
+    transition: background-color 0.18s ease;
+  }
+  .orders-table tbody tr:hover {
+    background-color: #f0f9ff;
+  }
+  .mobile-order-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0284c7;
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s ease;
+  }
+  .mobile-order-card.order-status-pending {
+    border-left-color: #f59e0b;
+  }
+  .mobile-order-card.order-status-confirmed,
+  .mobile-order-card.order-status-active {
+    border-left-color: #10b981;
+  }
+  .filter-pill-btn {
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 0.42rem 0.9rem;
+    transition: all 0.2s ease;
+  }
+  .payment-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background-color: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+</style>
+{% endblock %}
 
 {% block auth_content %}
 <div class="min-vh-100 d-flex flex-column bg-light">
 
   <!-- Top Responsive Member Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-light user-sticky-navbar py-2.5">
+  <nav class="navbar navbar-expand-lg navbar-light user-sticky-navbar py-2">
     <div class="container">
-      
+
       <!-- Brand Logo -->
       <a href="{% url 'user_dashboard' %}" class="navbar-brand d-flex align-items-center gap-2 me-lg-4 text-decoration-none">
         <div class="rounded-3 p-2 text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: linear-gradient(135deg, #0ea5e9, #0284c7);">
           <i class="fa-solid fa-dumbbell fs-5"></i>
         </div>
-        <span class="fw-black text-dark tracking-wide fs-5">FITNESS<span class="text-info">MASTER</span></span>
+        <span class="fw-black text-dark fs-5">FITNESS<span class="text-info">MASTER</span></span>
       </a>
 
       <!-- Mobile Hamburger Button -->
-      <button class="navbar-toggler border-0 shadow-none p-1.5" type="button" data-bs-toggle="collapse" data-bs-target="#userOrdersNavbar" aria-controls="userOrdersNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler border-0 shadow-none p-2" type="button" data-bs-toggle="collapse" data-bs-target="#userOrdersNavbar" aria-controls="userOrdersNavbar" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
 
       <!-- Navbar Content -->
       <div class="collapse navbar-collapse" id="userOrdersNavbar">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1 gap-lg-1.5 pt-2 pt-lg-0">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1 pt-2 pt-lg-0">
           <li class="nav-item">
-            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'user_dashboard' %}">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill text-nowrap" href="{% url 'user_dashboard' %}">
               <i class="bi bi-speedometer2 text-muted"></i>
               <span>Dashboard</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'packages_cards' %}?portal=user">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill text-nowrap" href="{% url 'packages_cards' %}?portal=user">
               <i class="bi bi-grid-fill text-muted"></i>
               <span>Packages Catalog</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'product_list' %}">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill text-nowrap" href="{% url 'product_list' %}">
               <i class="bi bi-bag-check text-muted"></i>
               <span>Fitness Store</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'about_us' %}">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill text-nowrap" href="{% url 'about_us' %}">
               <i class="bi bi-info-circle-fill text-muted"></i>
               <span>About Us</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill text-nowrap" href="{% url 'contact_us' %}">
+            <a class="nav-link fw-semibold text-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill text-nowrap" href="{% url 'contact_us' %}">
               <i class="bi bi-telephone-fill text-muted"></i>
               <span>Contact Us</span>
             </a>
           </li>
         </ul>
 
-        <!-- Right Side User Dropdown -->
-        <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
-          <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 text-nowrap">
+        <!-- Right Side My Orders + View Cart Badge + User Dropdown -->
+        <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0 ms-lg-auto">
+          <a href="{% url 'user_orders' %}" class="btn btn-primary btn-sm rounded-pill fw-bold px-3 py-2 d-inline-flex align-items-center gap-1 shadow-sm text-nowrap" style="background-color: #0284c7; border-color: #0284c7;">
+            <i class="bi bi-receipt"></i>
+            <span>My Orders</span>
+          </a>
+          <a href="{% url 'my_cart' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3 py-2 d-inline-flex align-items-center gap-2 text-nowrap">
             <i class="bi bi-cart3"></i>
             <span>View Cart</span>
             <span class="badge bg-primary text-white rounded-pill">{{ cart_count|default:0 }}</span>
@@ -74,10 +178,10 @@
             </button>
 
             <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" aria-labelledby="ordersProfileDropdown" style="min-width: 260px; border: 1px solid #e2e8f0 !important;">
-              <li class="px-3 py-2.5 border-bottom bg-light rounded-3 mb-1">
+              <li class="px-3 py-2 border-bottom bg-light rounded-3 mb-1">
                 <div class="d-flex align-items-center justify-content-between mb-1">
                   <small class="text-muted fw-bold text-uppercase" style="font-size: 10px;">Authenticated Member</small>
-                  <span class="badge bg-success text-white px-2 py-0.5 rounded-pill" style="font-size: 9.5px;">Active</span>
+                  <span class="badge bg-success text-white px-2 py-1 rounded-pill" style="font-size: 9.5px;">Active</span>
                 </div>
                 <strong class="text-dark d-block text-truncate fs-6">{{ user.name|default:user.username }}</strong>
                 <small class="text-muted d-block text-truncate" style="font-size: 11.5px;"><i class="bi bi-envelope me-1"></i>{{ user.email }}</small>
@@ -94,7 +198,7 @@
               </li>
               <li>
                 <a class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 small text-primary bg-primary bg-opacity-10" href="{% url 'user_orders' %}">
-                  <i class="bi bi-receipt"></i> My Bookings
+                  <i class="bi bi-receipt"></i> My Orders &amp; Bookings
                 </a>
               </li>
               <li>
@@ -120,8 +224,8 @@
   {% if messages %}
     <div class="container pt-3 pb-0" id="ordersFlashMessages">
       {% for message in messages %}
-        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2.5 py-2.5 px-3.5 rounded-2xl border {% if message.tags == 'success' %}border-emerald-300 bg-emerald-50 text-emerald-900{% elif message.tags == 'danger' or message.tags == 'error' %}border-rose-300 bg-rose-50 text-rose-900{% else %}border-sky-300 bg-sky-50 text-sky-900{% endif %} mb-2" role="alert">
-          <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill text-emerald-600{% elif message.tags == 'danger' or message.tags == 'error' %}bi-exclamation-triangle-fill text-rose-600{% else %}bi-info-circle-fill text-sky-600{% endif %} fs-5 flex-shrink-0"></i>
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2 py-2 px-3 rounded-3 border mb-2" role="alert">
+          <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'danger' or message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} fs-5 flex-shrink-0"></i>
           <div class="fw-bold small flex-grow-1">{{ message }}</div>
           <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
@@ -130,171 +234,312 @@
   {% endif %}
 
   <!-- Hero Header Banner -->
-  <div class="text-white py-4 py-lg-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
-    <div class="container">
-      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
-        <div>
+  <section class="text-white py-4 py-lg-5 orders-hero-banner">
+    <div class="orders-hero-glow"></div>
+    <div class="container position-relative" style="z-index: 1;">
+      <div class="row align-items-center gy-3">
+        <div class="col-12 col-md-8">
           <nav aria-label="breadcrumb" class="mb-2">
             <ol class="breadcrumb small mb-0">
               <li class="breadcrumb-item"><a href="{% url 'user_dashboard' %}" class="text-info text-decoration-none">Dashboard</a></li>
-              <li class="breadcrumb-item active text-light text-opacity-75" aria-current="page">My Bookings</li>
+              <li class="breadcrumb-item active text-light text-opacity-75" aria-current="page">My Orders</li>
             </ol>
           </nav>
-          <h1 class="display-6 fw-black text-white mb-1">My Package Bookings &amp; Orders</h1>
-          <p class="text-light text-opacity-75 mb-0" style="font-size: 0.95rem;">
-            Review your gym memberships, booking references, and transaction receipts.
+          <span class="badge bg-info text-dark fw-bold px-3 py-1 rounded-pill mb-2" style="font-size: 11px;">
+            <i class="bi bi-bag-check-fill me-1"></i> LOGGED-IN USER ORDERS
+          </span>
+          <h1 class="display-6 fw-black text-white mb-1">My Orders &amp; Package Bookings</h1>
+          <p class="text-light text-opacity-75 mb-0 small">
+            Complete order history for <strong>{{ user.name|default:user.username }}</strong> &mdash; products, gym memberships, payment methods, and printable receipts.
           </p>
         </div>
-        <div>
-          <a href="{% url 'packages_cards' %}?portal=user" class="btn btn-info fw-bold px-3.5 py-2.5 rounded-3 text-dark shadow-sm">
-            <i class="bi bi-plus-circle-fill me-1.5"></i> Book Another Package
-          </a>
+        <div class="col-12 col-md-4 text-md-end">
+          <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+            <a href="{% url 'product_list' %}" class="btn btn-outline-light fw-bold px-3 py-2 rounded-pill shadow-sm btn-sm">
+              <i class="bi bi-bag-plus me-1"></i> Shop Products
+            </a>
+            <a href="{% url 'packages_cards' %}?portal=user" class="btn btn-info fw-bold px-3 py-2 rounded-pill text-dark shadow-sm btn-sm">
+              <i class="bi bi-plus-circle-fill me-1"></i> Book Package
+            </a>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Main Content -->
-  <div class="container py-4 py-lg-5 flex-grow-1">
+  <main class="container py-4 py-lg-5 flex-grow-1">
 
-    <!-- Bookings Overview -->
-    {% if orders %}
-      <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-lg-4">
-          <div class="card border-0 rounded-4 shadow-sm bg-white p-3.5" style="border: 1px solid #e2e8f0 !important;">
-            <div class="d-flex align-items-center gap-3">
-              <div class="rounded-3 p-2.5 bg-primary bg-opacity-10 text-primary fs-4 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                <i class="bi bi-receipt"></i>
-              </div>
-              <div>
-                <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 11px;">Total Bookings</small>
-                <h4 class="fw-black text-dark mb-0">{{ total_orders }}</h4>
-              </div>
-            </div>
+    <!-- Summary KPI Cards Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+          <div class="order-kpi-icon bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-receipt"></i>
+          </div>
+          <div class="min-w-0">
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Total Orders</small>
+            <h4 class="fw-black text-dark mb-0">{{ total_orders }}</h4>
           </div>
         </div>
+      </div>
 
-        <div class="col-sm-6 col-lg-4">
-          <div class="card border-0 rounded-4 shadow-sm bg-white p-3.5" style="border: 1px solid #e2e8f0 !important;">
-            <div class="d-flex align-items-center gap-3">
-              <div class="rounded-3 p-2.5 bg-success bg-opacity-10 text-success fs-4 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                <i class="bi bi-check-circle-fill"></i>
-              </div>
-              <div>
-                <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 11px;">Active Memberships</small>
-                <h4 class="fw-black text-dark mb-0">{{ active_orders_count }}</h4>
-              </div>
-            </div>
+      <div class="col-6 col-lg-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+          <div class="order-kpi-icon bg-success bg-opacity-10 text-success">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div class="min-w-0">
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Active / Confirmed</small>
+            <h4 class="fw-black text-dark mb-0">{{ active_orders_count }}</h4>
           </div>
         </div>
+      </div>
 
-        <div class="col-sm-6 col-lg-4">
-          <div class="card border-0 rounded-4 shadow-sm bg-white p-3.5" style="border: 1px solid #e2e8f0 !important;">
-            <div class="d-flex align-items-center gap-3">
-              <div class="rounded-3 p-2.5 bg-warning bg-opacity-10 text-warning fs-4 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                <i class="bi bi-award-fill"></i>
+      <div class="col-6 col-lg-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+          <div class="order-kpi-icon bg-info bg-opacity-10 text-info">
+            <i class="bi bi-currency-rupee"></i>
+          </div>
+          <div class="min-w-0">
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Total Order Value</small>
+            <h4 class="fw-black text-dark mb-0 text-truncate">₹{{ total_spent }}</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+          <div class="order-kpi-icon bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-award-fill"></i>
+          </div>
+          <div class="min-w-0">
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Account Status</small>
+            <h5 class="fw-black text-dark mb-0">Verified</h5>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if total_orders > 0 %}
+      <!-- Search & Filter Toolbar -->
+      <div class="orders-panel-card p-3 p-md-4 mb-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-lg-6">
+            <form method="get" action="{% url 'user_orders' %}" class="d-flex gap-2">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search by Order #, item name, or payment type...">
+                {% if status_filter %}
+                  <input type="hidden" name="status" value="{{ status_filter }}">
+                {% endif %}
               </div>
-              <div>
-                <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 11px;">Member Status</small>
-                <h4 class="fw-black text-dark mb-0">Verified</h4>
-              </div>
+              <button type="submit" class="btn btn-primary fw-bold px-3 rounded-3" style="background-color: #0284c7; border-color: #0284c7;">
+                Find
+              </button>
+              {% if search_query or status_filter %}
+                <a href="{% url 'user_orders' %}" class="btn btn-outline-secondary fw-semibold px-3 rounded-3">Reset</a>
+              {% endif %}
+            </form>
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <div class="d-flex flex-wrap align-items-center justify-content-lg-end gap-2">
+              <a href="{% url 'user_orders' %}{% if search_query %}?q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                All ({{ total_orders }})
+              </a>
+              <a href="{% url 'user_orders' %}?status=Confirmed{% if search_query %}&q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Confirmed' %}btn-success{% else %}btn-outline-success{% endif %}">
+                <i class="bi bi-check-circle me-1"></i>Confirmed
+              </a>
+              <a href="{% url 'user_orders' %}?status=Active{% if search_query %}&q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Active' %}btn-info text-dark{% else %}btn-outline-info{% endif %}">
+                <i class="bi bi-lightning-charge me-1"></i>Active
+              </a>
+              <a href="{% url 'user_orders' %}?status=Pending{% if search_query %}&q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Pending' %}btn-warning text-dark{% else %}btn-outline-warning{% endif %}">
+                <i class="bi bi-clock me-1"></i>Pending ({{ pending_orders_count }})
+              </a>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Orders List Cards -->
-      <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden" style="border: 1px solid #e2e8f0 !important;">
-        <div class="card-header bg-white border-bottom p-3.5 pb-3 d-flex align-items-center justify-content-between">
-          <h5 class="fw-bold text-dark mb-0 fs-6">
-            <i class="bi bi-list-stars text-primary me-2"></i>Booking History
-          </h5>
-          <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2.5 py-1 rounded-pill small">
-            {{ total_orders }} Total
-          </span>
-        </div>
-        
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light text-uppercase small text-muted" style="font-size: 11px; letter-spacing: 0.5px;">
-              <tr>
-                <th class="ps-4">Order Reference</th>
-                <th>Package Plan</th>
-                <th>Duration</th>
-                <th>Price Paid</th>
-                <th>Booking Date</th>
-                <th>Status</th>
-                <th class="text-end pe-4">Receipt</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for ord in orders %}
+      {% if orders %}
+        <!-- DESKTOP & TABLET VIEW: Styled Responsive Orders Table (Hidden on xs/sm phones) -->
+        <div class="orders-panel-card d-none d-md-block">
+          <div class="card-header bg-white border-bottom p-3 p-lg-4 d-flex align-items-center justify-content-between">
+            <h5 class="fw-bold text-dark mb-0 fs-6">
+              <i class="bi bi-list-stars text-primary me-2"></i>Your Order History
+            </h5>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-1 rounded-pill small fw-bold">
+              Showing {{ filtered_count }} Order{{ filtered_count|pluralize }}
+            </span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 orders-table">
+              <thead>
                 <tr>
-                  <td class="ps-4">
-                    <span class="fw-bold text-primary font-monospace">{{ ord.order_number }}</span>
-                  </td>
-                  <td>
-                    <strong class="text-dark d-block fs-6">{{ ord.package_title }}</strong>
-                    <small class="text-muted"><i class="bi bi-credit-card me-1"></i>{{ ord.payment_method }}</small>
-                  </td>
-                  <td>
-                    <span class="badge bg-light text-dark border px-2.5 py-1 rounded-pill">
-                      {{ ord.package_duration }}
-                    </span>
-                  </td>
-                  <td>
-                    <span class="fw-black text-dark fs-6">₹{{ ord.package_price }}</span>
-                  </td>
-                  <td>
-                    <span class="text-muted small">{{ ord.booking_date|date:"M d, Y, h:i A" }}</span>
-                  </td>
-                  <td>
-                    {% if ord.status == 'Confirmed' or ord.status == 'Active' %}
-                      <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2.5 py-1 rounded-pill fw-bold">
-                        <i class="bi bi-check-circle-fill me-1"></i>{{ ord.status }}
-                      </span>
-                    {% elif ord.status == 'Pending' %}
-                      <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2.5 py-1 rounded-pill fw-bold">
-                        <i class="bi bi-clock-history me-1"></i>Pending
-                      </span>
-                    {% else %}
-                      <span class="badge bg-secondary px-2.5 py-1 rounded-pill">{{ ord.status }}</span>
-                    {% endif %}
-                  </td>
-                  <td class="text-end pe-4">
-                    <a href="{% url 'user_order_detail' ord.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
-                      <i class="bi bi-file-earmark-text me-1"></i> Receipt
-                    </a>
-                  </td>
+                  <th class="ps-4">Order Reference</th>
+                  <th>Item / Plan Details</th>
+                  <th>Qty / Duration</th>
+                  <th>Payment Type</th>
+                  <th>Total Price</th>
+                  <th>Order Date</th>
+                  <th>Status</th>
+                  <th class="text-end pe-4">Receipt</th>
                 </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {% for ord in orders %}
+                  <tr>
+                    <td class="ps-4">
+                      <span class="fw-bold text-primary font-monospace">{{ ord.order_number }}</span>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2 mb-1">
+                        {% if ord.product %}
+                          <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill" style="font-size: 10px;">Product Order</span>
+                        {% else %}
+                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" style="font-size: 10px;">Gym Package</span>
+                        {% endif %}
+                      </div>
+                      <strong class="text-dark d-block">{{ ord.package_title }}</strong>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border px-2 py-1 rounded-pill">
+                        {{ ord.package_duration }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="payment-chip">
+                        <i class="bi bi-credit-card-2-front text-primary"></i>{{ ord.payment_method }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="fw-black text-dark fs-6">₹{{ ord.package_price }}</span>
+                    </td>
+                    <td>
+                      <span class="text-muted small">{{ ord.booking_date|date:"M d, Y" }}</span>
+                      <small class="text-muted d-block" style="font-size: 11px;">{{ ord.booking_date|date:"h:i A" }}</small>
+                    </td>
+                    <td>
+                      {% if ord.status == 'Confirmed' or ord.status == 'Active' %}
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-1 rounded-pill fw-bold">
+                          <i class="bi bi-check-circle-fill me-1"></i>{{ ord.status }}
+                        </span>
+                      {% elif ord.status == 'Pending' %}
+                        <span class="badge bg-warning bg-opacity-15 text-dark border border-warning-subtle px-3 py-1 rounded-pill fw-bold">
+                          <i class="bi bi-clock-history me-1"></i>Pending
+                        </span>
+                      {% else %}
+                        <span class="badge bg-secondary px-3 py-1 rounded-pill">{{ ord.status }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                      <a href="{% url 'user_order_detail' ord.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
+                        <i class="bi bi-file-earmark-text me-1"></i> Receipt
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-      </div>
+        <!-- MOBILE VIEW: Dedicated Stacked Order Cards (< 768px) -->
+        <div class="d-md-none d-flex flex-column gap-3">
+          {% for ord in orders %}
+            <div class="mobile-order-card order-status-{{ ord.status|lower }}">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
+                <span class="fw-bold text-primary font-monospace small">{{ ord.order_number }}</span>
+                {% if ord.status == 'Confirmed' or ord.status == 'Active' %}
+                  <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1 rounded-pill fw-bold" style="font-size: 11px;">
+                    <i class="bi bi-check-circle-fill me-1"></i>{{ ord.status }}
+                  </span>
+                {% elif ord.status == 'Pending' %}
+                  <span class="badge bg-warning bg-opacity-15 text-dark border border-warning-subtle px-2 py-1 rounded-pill fw-bold" style="font-size: 11px;">
+                    <i class="bi bi-clock-history me-1"></i>Pending
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary px-2 py-1 rounded-pill" style="font-size: 11px;">{{ ord.status }}</span>
+                {% endif %}
+              </div>
+
+              <div class="mb-2">
+                {% if ord.product %}
+                  <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill mb-1" style="font-size: 10px;">Product Order</span>
+                {% else %}
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill mb-1" style="font-size: 10px;">Gym Package</span>
+                {% endif %}
+                <h6 class="fw-black text-dark mb-1">{{ ord.package_title }}</h6>
+              </div>
+
+              <div class="row g-2 small text-muted mb-3">
+                <div class="col-6">
+                  <span class="d-block" style="font-size: 11px;">Qty / Plan</span>
+                  <strong class="text-dark">{{ ord.package_duration }}</strong>
+                </div>
+                <div class="col-6 text-end">
+                  <span class="d-block" style="font-size: 11px;">Order Date</span>
+                  <strong class="text-dark">{{ ord.booking_date|date:"M d, Y" }}</strong>
+                </div>
+                <div class="col-12 mt-2">
+                  <span class="payment-chip">
+                    <i class="bi bi-credit-card text-primary"></i>{{ ord.payment_method }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                <div>
+                  <small class="text-muted d-block" style="font-size: 10.5px;">Total Price</small>
+                  <span class="fs-5 fw-black text-primary">₹{{ ord.package_price }}</span>
+                </div>
+                <a href="{% url 'user_order_detail' ord.id %}" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm" style="background-color: #0284c7; border-color: #0284c7;">
+                  <i class="bi bi-file-earmark-text me-1"></i> View Receipt
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <!-- No Filtered Matches -->
+        <div class="orders-panel-card p-5 text-center">
+          <i class="bi bi-search fs-1 text-primary opacity-50 d-block mb-2"></i>
+          <h5 class="fw-bold text-dark mb-1">No Matching Orders Found</h5>
+          <p class="text-muted small mb-3">Try clearing your search filter or status selection.</p>
+          <a href="{% url 'user_orders' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold">
+            Show All Orders ({{ total_orders }})
+          </a>
+        </div>
+      {% endif %}
 
     {% else %}
       <!-- Empty State -->
-      <div class="card border-0 rounded-4 shadow-sm bg-white text-center p-5" style="border: 1px solid #e2e8f0 !important;">
-        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+      <div class="orders-panel-card text-center p-4 p-md-5 mx-auto" style="max-width: 580px;">
+        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 68px; height: 68px;">
           <i class="bi bi-receipt fs-2"></i>
         </div>
-        <h4 class="fw-bold text-dark mb-1">No Package Bookings Yet</h4>
-        <p class="text-muted small mb-4 mx-auto" style="max-width: 440px;">
-          You haven't booked any gym memberships yet. Browse our fitness plans to start your membership today!
+        <h4 class="fw-black text-dark mb-2">No Orders Found Yet</h4>
+        <p class="text-muted small mb-4">
+          You haven't placed any gym package bookings or product orders yet. Browse our store or membership plans to place your first order!
         </p>
-        <div>
-          <a href="{% url 'packages_cards' %}?portal=user" class="btn btn-primary fw-bold px-4 py-2.5 rounded-3 shadow-sm">
-            <i class="bi bi-grid-fill me-1.5"></i> Browse Gym Packages
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="{% url 'product_list' %}" class="btn btn-primary fw-bold px-4 py-2 rounded-pill shadow-sm" style="background-color: #0284c7; border-color: #0284c7;">
+            <i class="bi bi-bag-check-fill me-1"></i> Browse Fitness Store
+          </a>
+          <a href="{% url 'packages_cards' %}?portal=user" class="btn btn-outline-primary fw-bold px-4 py-2 rounded-pill">
+            <i class="bi bi-grid-fill me-1"></i> Browse Packages
           </a>
         </div>
       </div>
     {% endif %}
 
-  </div>
+  </main>
 
-  <!-- User Panel Footer -->
+  <!-- Unified User Panel Footer -->
   {% include 'includes/user_footer.html' %}
 
 </div>

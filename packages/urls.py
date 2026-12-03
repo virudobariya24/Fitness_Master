@@ -14,6 +14,7 @@ urlpatterns = [
     path('packages/payment/razorpay-verify/', views.razorpay_verify_payment_view, name='razorpay_verify_payment'),
     path('packages/order/<int:order_id>/confirmation/', views.booking_confirmation_view, name='booking_confirmation'),
     path('user/orders/', views.user_orders_view, name='user_orders'),
+    path('orders/', views.user_orders_view, name='orders_list'),
     path('user/orders/<int:order_id>/', views.user_order_detail_view, name='user_order_detail'),
     path('admin-orders/', views.admin_orders_list_view, name='admin_orders'),
     path('packages/add/', views.package_add_view, name='package_add'),

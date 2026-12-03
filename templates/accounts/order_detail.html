@@ -304,14 +304,22 @@
                     <td>
                       <div class="fw-black text-dark fs-6">{{ order.package_title }}</div>
                       <small class="text-muted d-block mt-1">
-                        Includes Gym Access ({{ order.package.access_hours }}), {{ order.package.classes_per_week }}, and Trainer guidance.
+                        {% if order.package %}
+                          Includes Gym Access ({{ order.package.access_hours }}), {{ order.package.classes_per_week }}, and Trainer guidance.
+                        {% elif order.product %}
+                          Fitness Master Certified Store Product &bull; Payment: {{ order.product.payment_type }} (Listed {{ order.product.date|date:"M d, Y" }}).
+                        {% else %}
+                          Fitness Master Member Order.
+                        {% endif %}
                       </small>
                     </td>
                     <td class="text-center fw-semibold text-secondary small">
                       <span class="badge bg-light text-dark border px-2 py-1 rounded">{{ order.package_duration }}</span>
                     </td>
                     <td class="text-center fw-semibold text-secondary small">
-                      <span class="badge bg-light text-dark border px-2 py-1 rounded">{{ order.package.membership_duration }}</span>
+                      <span class="badge bg-light text-dark border px-2 py-1 rounded">
+                        {% if order.package %}{{ order.package.membership_duration }}{% else %}Qty: {{ order.quantity }}{% endif %}
+                      </span>
                     </td>
                     <td class="text-end fw-black text-primary fs-5">
                       ₹{{ order.package_price }}
@@ -321,6 +329,7 @@
               </table>
             </div>
 
+            {% if order.package %}
             <!-- All Included Package Specifications Grid -->
             <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
               <i class="bi bi-check2-all text-success"></i>
@@ -390,6 +399,60 @@
               </div>
 
             </div>
+            {% elif order.product %}
+            <!-- Ordered Product Details Grid -->
+            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-bag-check-fill text-success"></i>
+              <span>Product Order Summary</span>
+            </h6>
+
+            <div class="row g-2.5 mb-4">
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-2.5 h-100">
+                  <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                    <i class="bi bi-box-seam-fill"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 10px;">Product Name</small>
+                    <strong class="text-dark small d-block">{{ order.product.name }}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-2.5 h-100">
+                  <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                    <i class="bi bi-credit-card-fill"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 10px;">Payment Type</small>
+                    <strong class="text-dark small d-block">{{ order.product.payment_type }}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-2.5 h-100">
+                  <div class="rounded-circle bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                    <i class="bi bi-calendar-event-fill"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 10px;">Product Date</small>
+                    <strong class="text-dark small d-block">{{ order.product.date|date:"M d, Y" }}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-2.5 h-100">
+                  <div class="rounded-circle bg-warning bg-opacity-10 text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                    <i class="bi bi-layers-fill"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 10px;">Ordered Quantity</small>
+                    <strong class="text-dark small d-block">{{ order.quantity }} Unit(s) @ ₹{{ order.product.price }}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
 
             <!-- Pricing Summary Card -->
             <div class="row justify-content-end mb-4">
@@ -452,9 +515,15 @@
                 <button type="button" onclick="window.print()" class="btn btn-outline-primary fw-semibold px-3 py-2 rounded-3">
                   <i class="bi bi-printer me-1"></i> Print / Save PDF
                 </button>
-                <a href="{% url 'package_detail' order.package.id %}" class="btn btn-info text-dark fw-bold px-3 py-2 rounded-3">
-                  <i class="bi bi-box-seam me-1"></i> Package Details
-                </a>
+                {% if order.package %}
+                  <a href="{% url 'package_detail' order.package.id %}" class="btn btn-info text-dark fw-bold px-3 py-2 rounded-3">
+                    <i class="bi bi-box-seam me-1"></i> Package Details
+                  </a>
+                {% else %}
+                  <a href="{% url 'product_list' %}" class="btn btn-info text-dark fw-bold px-3 py-2 rounded-3">
+                    <i class="bi bi-bag-check me-1"></i> Fitness Store
+                  </a>
+                {% endif %}
               </div>
             </div>
 
@@ -484,9 +553,9 @@
           </div>
 
           <div class="mb-3 position-relative" style="z-index: 1;">
-            <small class="text-light text-opacity-75 text-uppercase fw-bold d-block" style="font-size: 10px; letter-spacing: 0.5px;">ENROLLED PACKAGE</small>
+            <small class="text-light text-opacity-75 text-uppercase fw-bold d-block" style="font-size: 10px; letter-spacing: 0.5px;">{% if order.package %}ENROLLED PACKAGE{% else %}ORDERED ITEM{% endif %}</small>
             <h4 class="fw-black text-white mb-0">{{ order.package_title }}</h4>
-            <span class="small text-info fw-semibold">{{ order.package_duration }} &bull; {{ order.package.membership_duration }} Plan</span>
+            <span class="small text-info fw-semibold">{{ order.package_duration }}{% if order.package %} &bull; {{ order.package.membership_duration }} Plan{% else %} &bull; {{ order.payment_method }}{% endif %}</span>
           </div>
 
           <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-15 mb-3 position-relative" style="z-index: 1;">

@@ -522,25 +522,45 @@ def booking_confirmation_view(request, order_id):
 
 def user_orders_view(request):
     """
-    Member Portal: My Bookings & Orders View.
-    Lists all orders placed by the currently authenticated gym member.
+    Task (3): Retrieve and list all orders (Package bookings & Product orders)
+    for the currently logged-in user with search, status filter, and spending summary.
     """
     is_member_authenticated = bool(
         request.session.get('is_user_authenticated') and request.session.get('user_id')
     )
     if not is_member_authenticated:
-        messages.warning(request, "Please sign in to access your package bookings.")
+        messages.warning(request, "Please sign in to access your orders.")
         return redirect('user_login')
 
     user_id = request.session.get('user_id')
     user = get_object_or_404(User, pk=user_id)
-    orders = Order.objects.filter(user=user).order_by('-booking_date')
+
+    all_user_orders = Order.objects.filter(user=user).select_related('package', 'product').order_by('-booking_date')
+    search_query = request.GET.get('q', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
+    orders = all_user_orders
+    if search_query:
+        orders = orders.filter(
+            Q(order_number__icontains=search_query) |
+            Q(package_title__icontains=search_query) |
+            Q(payment_method__icontains=search_query)
+        )
+    if status_filter:
+        orders = orders.filter(status__iexact=status_filter)
+
+    total_spent = sum((o.package_price or 0 for o in all_user_orders), 0)
 
     return render(request, 'accounts/user_orders.html', {
         'user': user,
         'orders': orders,
-        'total_orders': orders.count(),
-        'active_orders_count': orders.filter(status__in=['Confirmed', 'Active']).count(),
+        'total_orders': all_user_orders.count(),
+        'filtered_count': orders.count(),
+        'active_orders_count': all_user_orders.filter(status__in=['Confirmed', 'Active']).count(),
+        'pending_orders_count': all_user_orders.filter(status='Pending').count(),
+        'total_spent': total_spent,
+        'search_query': search_query,
+        'status_filter': status_filter,
         'is_user_page': True,
     })
 
@@ -548,7 +568,7 @@ def user_orders_view(request):
 def user_order_detail_view(request, order_id):
     """
     Member Portal: Order Details & Printable Receipt View.
-    Displays detailed invoice/receipt for a specific booking.
+    Displays detailed invoice/receipt for a specific booking or product order.
     """
     is_member_authenticated = bool(
         request.session.get('is_user_authenticated') and request.session.get('user_id')
@@ -558,7 +578,7 @@ def user_order_detail_view(request, order_id):
         return redirect('user_login')
 
     user_id = request.session.get('user_id')
-    order = get_object_or_404(Order, pk=order_id, user_id=user_id)
+    order = get_object_or_404(Order.objects.select_related('user', 'package', 'product'), pk=order_id, user_id=user_id)
 
     return render(request, 'accounts/order_detail.html', {
         'order': order,
