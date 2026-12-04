@@ -633,17 +633,16 @@ def admin_orders_list_view(request):
     search_query = request.GET.get('q', '').strip()
     status_filter = request.GET.get('status', '').strip()
 
-    orders = Order.objects.all().select_related('user', 'package').order_by('-booking_date')
+    orders = Order.objects.all().select_related('user', 'package', 'product').order_by('-booking_date')
 
     if search_query:
         orders = orders.filter(
-            order_number__icontains=search_query
-        ) | orders.filter(
-            user__username__icontains=search_query
-        ) | orders.filter(
-            user__email__icontains=search_query
-        ) | orders.filter(
-            package_title__icontains=search_query
+            Q(order_number__icontains=search_query) |
+            Q(user__username__icontains=search_query) |
+            Q(user__email__icontains=search_query) |
+            Q(package_title__icontains=search_query) |
+            Q(product__name__icontains=search_query) |
+            Q(package__title__icontains=search_query)
         )
 
     if status_filter:

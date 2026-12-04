@@ -929,6 +929,16 @@ class ProductAndLoggedInUserOrdersTests(TestCase):
         resp_empty = self.client.get(reverse('user_orders') + '?date=2020-01-01')
         self.assertContains(resp_empty, 'No Matching Orders Found')
 
+        # Admin Orders page (/admin-orders/) must handle both Product orders (package=None) and Package orders without NoReverseMatch
+        self.client.force_login(self.admin)
+        resp_admin_orders = self.client.get(reverse('admin_orders'))
+        self.assertEqual(resp_admin_orders.status_code, 200)
+        self.assertContains(resp_admin_orders, 'ORD-SEARCH-101')
+        self.assertContains(resp_admin_orders, 'ORD-PKG-303')
+        self.assertContains(resp_admin_orders, 'Nitro Whey Isolate 2kg')
+        self.assertContains(resp_admin_orders, 'Gold Elite Plan')
+
+
 
 
 
