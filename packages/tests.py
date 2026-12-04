@@ -843,6 +843,93 @@ class ProductAndLoggedInUserOrdersTests(TestCase):
         self.assertContains(resp_receipt, 'Nitro Whey Isolate 2kg')
         self.assertContains(resp_receipt, 'Product Order Summary')
 
+    def test_order_history_bootstrap_table_and_search_by_order_id_or_date(self):
+        """
+        Verify:
+        (1) Product/package name, price, date, and payment type displayed per order.
+        (2) Organized Bootstrap responsive table layout is rendered.
+        (3) Search filter works by Order ID, keyword, and Date.
+        """
+        pkg = Packages.objects.create(
+            title="Gold Elite Plan",
+            price=2999.00,
+            duration="3 Months",
+            access_hours="24/7",
+            instruments="All Machines",
+            classes_per_week="7 Classes",
+            membership_duration="Quarterly",
+            drinking_package="Hydration Bar",
+            personal_instructor="Included",
+        )
+        Order.objects.create(
+            user=self.user,
+            product=self.prod1,
+            quantity=1,
+            order_number='ORD-SEARCH-101',
+            payment_method='UPI',
+            status='Confirmed',
+        )
+        Order.objects.create(
+            user=self.user,
+            product=self.prod2,
+            quantity=1,
+            order_number='ORD-SEARCH-202',
+            payment_method='Card',
+            status='Active',
+        )
+        Order.objects.create(
+            user=self.user,
+            package=pkg,
+            quantity=1,
+            order_number='ORD-PKG-303',
+            payment_method='Online (Razorpay)',
+            status='Confirmed',
+        )
+
+        self._login_member(self.user)
+
+        # Full table view renders product/package name, price, date, payment type & Bootstrap table
+        resp_all = self.client.get(reverse('user_orders'))
+        self.assertEqual(resp_all.status_code, 200)
+        self.assertContains(resp_all, 'id="ordersHistoryTable"')
+        self.assertContains(resp_all, 'table-responsive')
+        self.assertContains(resp_all, 'Product / Package Name')
+        self.assertContains(resp_all, 'Payment Type')
+        self.assertContains(resp_all, 'Nitro Whey Isolate 2kg')
+        self.assertContains(resp_all, 'Gold Elite Plan')
+        self.assertContains(resp_all, '4299.00')
+        self.assertContains(resp_all, '2999.00')
+        self.assertContains(resp_all, 'UPI')
+        self.assertContains(resp_all, 'Online (Razorpay)')
+        self.assertContains(resp_all, 'Dec 01, 2026')
+
+        # Filter by Order ID using q
+        resp_id = self.client.get(reverse('user_orders') + '?q=ORD-SEARCH-202')
+        self.assertContains(resp_id, 'ORD-SEARCH-202')
+        self.assertContains(resp_id, 'Adjustable Dumbbell 24kg')
+        self.assertNotContains(resp_id, 'ORD-SEARCH-101')
+        self.assertNotContains(resp_id, 'ORD-PKG-303')
+
+        # Filter by explicit order_id query parameter
+        resp_order_param = self.client.get(reverse('user_orders') + '?order_id=ORD-PKG-303')
+        self.assertContains(resp_order_param, 'ORD-PKG-303')
+        self.assertNotContains(resp_order_param, 'ORD-SEARCH-101')
+
+        # Filter by Date (matches linked Product.date = 2026-12-01)
+        resp_date = self.client.get(reverse('user_orders') + '?date=2026-12-01')
+        self.assertContains(resp_date, 'ORD-SEARCH-101')
+        self.assertNotContains(resp_date, 'ORD-SEARCH-202')
+
+        # Filter by Date string typed into search bar (?q=2026-12-02)
+        resp_q_date = self.client.get(reverse('user_orders') + '?q=2026-12-02')
+        self.assertContains(resp_q_date, 'ORD-SEARCH-202')
+        self.assertNotContains(resp_q_date, 'ORD-SEARCH-101')
+
+        # Non-matching date shows empty filtered state cleanly
+        resp_empty = self.client.get(reverse('user_orders') + '?date=2020-01-01')
+        self.assertContains(resp_empty, 'No Matching Orders Found')
+
+
 
 
 

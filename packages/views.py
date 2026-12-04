@@ -1,8 +1,10 @@
 import json
 import random
+from datetime import datetime
 import razorpay
 from django.conf import settings
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -520,10 +522,26 @@ def booking_confirmation_view(request, order_id):
     return user_order_detail_view(request, order_id)
 
 
+def _parse_order_filter_date(raw_date):
+    """Parse YYYY-MM-DD, DD-MM-YYYY, or DD/MM/YYYY date strings safely."""
+    if not raw_date:
+        return None
+    parsed = parse_date(raw_date)
+    if parsed:
+        return parsed
+    for fmt in ('%d-%m-%Y', '%d/%m/%Y', '%Y/%m/%d'):
+        try:
+            return datetime.strptime(raw_date, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
 def user_orders_view(request):
     """
-    Task (3): Retrieve and list all orders (Package bookings & Product orders)
-    for the currently logged-in user with search, status filter, and spending summary.
+    Task (1)-(3): Retrieve and list all orders (Package bookings & Product orders)
+    for the currently logged-in user with search by Order ID / keyword, date filter,
+    status filter, and spending summary.
     """
     is_member_authenticated = bool(
         request.session.get('is_user_authenticated') and request.session.get('user_id')
@@ -536,16 +554,34 @@ def user_orders_view(request):
     user = get_object_or_404(User, pk=user_id)
 
     all_user_orders = Order.objects.filter(user=user).select_related('package', 'product').order_by('-booking_date')
-    search_query = request.GET.get('q', '').strip()
+    search_query = (request.GET.get('q') or request.GET.get('order_id') or '').strip()
+    date_filter = request.GET.get('date', '').strip()
     status_filter = request.GET.get('status', '').strip()
 
     orders = all_user_orders
     if search_query:
-        orders = orders.filter(
+        query_filter = (
             Q(order_number__icontains=search_query) |
             Q(package_title__icontains=search_query) |
+            Q(product__name__icontains=search_query) |
+            Q(package__title__icontains=search_query) |
             Q(payment_method__icontains=search_query)
         )
+        parsed_q_date = _parse_order_filter_date(search_query)
+        if parsed_q_date:
+            query_filter |= Q(booking_date__date=parsed_q_date) | Q(product__date=parsed_q_date)
+        orders = orders.filter(query_filter)
+
+    if date_filter:
+        parsed_date = _parse_order_filter_date(date_filter)
+        if parsed_date:
+            orders = orders.filter(
+                Q(booking_date__date=parsed_date) |
+                Q(product__date=parsed_date)
+            )
+        else:
+            orders = orders.none()
+
     if status_filter:
         orders = orders.filter(status__iexact=status_filter)
 
@@ -560,6 +596,7 @@ def user_orders_view(request):
         'pending_orders_count': all_user_orders.filter(status='Pending').count(),
         'total_spent': total_spent,
         'search_query': search_query,
+        'date_filter': date_filter,
         'status_filter': status_filter,
         'is_user_page': True,
     })

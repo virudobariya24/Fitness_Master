@@ -24,7 +24,7 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 1rem;
-    padding: 1.15rem 1.25rem;
+    padding: 1.1rem 1.2rem;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
   }
@@ -33,14 +33,14 @@
     box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.1);
   }
   .order-kpi-icon {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     border-radius: 0.85rem;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
   }
   .orders-panel-card {
     background: #ffffff;
@@ -49,21 +49,110 @@
     box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
     overflow: hidden;
   }
+  .orders-filter-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 0.35rem;
+    display: block;
+  }
+  .orders-filter-control {
+    border: 1px solid #cbd5e1;
+    border-radius: 0.7rem;
+    font-size: 0.9rem;
+    min-height: 42px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .orders-filter-control:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  }
+  .orders-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .orders-table-wrap::-webkit-scrollbar {
+    height: 7px;
+  }
+  .orders-table-wrap::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  .orders-table-wrap::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+  .orders-table {
+    min-width: 780px;
+  }
   .orders-table thead th {
     background-color: #f8fafc;
-    color: #64748b;
+    color: #475569;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.6px;
     text-transform: uppercase;
-    border-bottom: 1px solid #e2e8f0;
-    padding: 0.9rem 1rem;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 0.95rem 1rem;
+    white-space: nowrap;
+  }
+  .orders-table tbody td {
+    padding: 0.95rem 1rem;
+    border-color: #f1f5f9;
+    vertical-align: middle;
   }
   .orders-table tbody tr {
     transition: background-color 0.18s ease;
   }
   .orders-table tbody tr:hover {
     background-color: #f0f9ff;
+  }
+  .order-id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.32rem 0.65rem;
+    border-radius: 0.55rem;
+    background-color: #eff6ff;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .order-item-title {
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.94rem;
+    line-height: 1.3;
+  }
+  .order-price-badge {
+    font-weight: 900;
+    font-size: 1rem;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .payment-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.32rem 0.72rem;
+    border-radius: 9999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background-color: #f8fafc;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    white-space: nowrap;
+  }
+  .filter-pill-btn {
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 0.42rem 0.9rem;
+    transition: all 0.2s ease;
+    white-space: nowrap;
   }
   .mobile-order-card {
     background: #ffffff;
@@ -81,24 +170,32 @@
   .mobile-order-card.order-status-active {
     border-left-color: #10b981;
   }
-  .filter-pill-btn {
-    border-radius: 9999px;
-    font-weight: 700;
-    font-size: 12px;
-    padding: 0.42rem 0.9rem;
-    transition: all 0.2s ease;
+  .view-switch-btn.active {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0284c7 !important;
   }
-  .payment-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 9999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    background-color: #f1f5f9;
-    color: #334155;
-    border: 1px solid #e2e8f0;
+
+  @media (max-width: 767.98px) {
+    .orders-hero-banner h1 {
+      font-size: 1.55rem !important;
+    }
+    .order-kpi-card {
+      padding: 0.85rem 0.9rem;
+    }
+    .order-kpi-icon {
+      width: 38px;
+      height: 38px;
+      font-size: 1.1rem;
+    }
+    .order-kpi-card h4,
+    .order-kpi-card h5 {
+      font-size: 1.05rem;
+    }
+    .orders-table thead th,
+    .orders-table tbody td {
+      padding: 0.78rem 0.75rem;
+    }
   }
 </style>
 {% endblock %}
@@ -108,7 +205,7 @@
 
   <!-- Top Responsive Member Navigation Bar -->
   <nav class="navbar navbar-expand-lg navbar-light user-sticky-navbar py-2">
-    <div class="container">
+    <div class="container-fluid px-3 px-sm-4 px-lg-5" style="max-width: 1360px;">
 
       <!-- Brand Logo -->
       <a href="{% url 'user_dashboard' %}" class="navbar-brand d-flex align-items-center gap-2 me-lg-4 text-decoration-none">
@@ -238,15 +335,15 @@
           <nav aria-label="breadcrumb" class="mb-2">
             <ol class="breadcrumb small mb-0">
               <li class="breadcrumb-item"><a href="{% url 'user_dashboard' %}" class="text-info text-decoration-none">Dashboard</a></li>
-              <li class="breadcrumb-item active text-light text-opacity-75" aria-current="page">My Orders</li>
+              <li class="breadcrumb-item active text-light text-opacity-75" aria-current="page">Order History</li>
             </ol>
           </nav>
           <span class="badge bg-info text-dark fw-bold px-3 py-1 rounded-pill mb-2" style="font-size: 11px;">
-            <i class="bi bi-bag-check-fill me-1"></i> LOGGED-IN USER ORDERS
+            <i class="bi bi-bag-check-fill me-1"></i> ORDER HISTORY &amp; RECEIPTS
           </span>
           <h1 class="display-6 fw-black text-white mb-1">My Orders &amp; Package Bookings</h1>
           <p class="text-light text-opacity-75 mb-0 small">
-            Complete order history for <strong>{{ user.name|default:user.username }}</strong> &mdash; products, gym memberships, payment methods, and printable receipts.
+            Complete order history for <strong>{{ user.name|default:user.username }}</strong> &mdash; product &amp; package names, prices, dates, payment types, and receipts.
           </p>
         </div>
         <div class="col-12 col-md-4 text-md-end">
@@ -269,48 +366,48 @@
     <!-- Summary KPI Cards Row -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-lg-3">
-        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-2 gap-sm-3">
           <div class="order-kpi-icon bg-primary bg-opacity-10 text-primary">
             <i class="bi bi-receipt"></i>
           </div>
           <div class="min-w-0">
-            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Total Orders</small>
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10px;">Total Orders</small>
             <h4 class="fw-black text-dark mb-0">{{ total_orders }}</h4>
           </div>
         </div>
       </div>
 
       <div class="col-6 col-lg-3">
-        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-2 gap-sm-3">
           <div class="order-kpi-icon bg-success bg-opacity-10 text-success">
             <i class="bi bi-check-circle-fill"></i>
           </div>
           <div class="min-w-0">
-            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Active / Confirmed</small>
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10px;">Active / Confirmed</small>
             <h4 class="fw-black text-dark mb-0">{{ active_orders_count }}</h4>
           </div>
         </div>
       </div>
 
       <div class="col-6 col-lg-3">
-        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-2 gap-sm-3">
           <div class="order-kpi-icon bg-info bg-opacity-10 text-info">
             <i class="bi bi-currency-rupee"></i>
           </div>
           <div class="min-w-0">
-            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Total Order Value</small>
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10px;">Total Order Value</small>
             <h4 class="fw-black text-dark mb-0 text-truncate">₹{{ total_spent }}</h4>
           </div>
         </div>
       </div>
 
       <div class="col-6 col-lg-3">
-        <div class="order-kpi-card h-100 d-flex align-items-center gap-3">
+        <div class="order-kpi-card h-100 d-flex align-items-center gap-2 gap-sm-3">
           <div class="order-kpi-icon bg-warning bg-opacity-10 text-warning">
             <i class="bi bi-award-fill"></i>
           </div>
           <div class="min-w-0">
-            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10.5px;">Account Status</small>
+            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 10px;">Account Status</small>
             <h5 class="fw-black text-dark mb-0">Verified</h5>
           </div>
         </div>
@@ -318,108 +415,188 @@
     </div>
 
     {% if total_orders > 0 %}
-      <!-- Search & Filter Toolbar -->
+      <!-- Search Filter by Order ID, Item, or Date + Status Filter Bar -->
       <div class="orders-panel-card p-3 p-md-4 mb-4">
-        <div class="row g-3 align-items-center">
-          <div class="col-12 col-lg-6">
-            <form method="get" action="{% url 'user_orders' %}" class="d-flex gap-2">
+        <form method="get" action="{% url 'user_orders' %}" id="orderFilterForm">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-5 col-lg-5">
+              <label for="orderSearchInput" class="orders-filter-label">
+                <i class="bi bi-hash text-primary me-1"></i>Search by Order ID or Product / Package
+              </label>
               <div class="input-group">
-                <span class="input-group-text bg-light border-end-0 text-muted">
+                <span class="input-group-text bg-light border-end-0 text-muted rounded-start-3">
                   <i class="bi bi-search"></i>
                 </span>
-                <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search by Order #, item name, or payment type...">
-                {% if status_filter %}
-                  <input type="hidden" name="status" value="{{ status_filter }}">
+                <input
+                  type="text"
+                  name="q"
+                  id="orderSearchInput"
+                  value="{{ search_query }}"
+                  class="form-control orders-filter-control border-start-0"
+                  placeholder="e.g. ORD-20261203-8103, Whey Protein, UPI..."
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-7 col-md-4 col-lg-3">
+              <label for="orderDateFilter" class="orders-filter-label">
+                <i class="bi bi-calendar-event text-primary me-1"></i>Filter by Order Date
+              </label>
+              <input
+                type="date"
+                name="date"
+                id="orderDateFilter"
+                value="{{ date_filter }}"
+                class="form-control orders-filter-control"
+                aria-label="Filter orders by date"
+              >
+            </div>
+
+            <div class="col-12 col-sm-5 col-md-3 col-lg-4">
+              {% if status_filter %}
+                <input type="hidden" name="status" value="{{ status_filter }}">
+              {% endif %}
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary fw-bold px-3 rounded-3 flex-grow-1 flex-sm-grow-0" style="min-height: 42px; background-color: #0284c7; border-color: #0284c7;">
+                  <i class="bi bi-funnel-fill me-1"></i> Filter
+                </button>
+                {% if search_query or date_filter or status_filter %}
+                  <a href="{% url 'user_orders' %}" class="btn btn-outline-secondary fw-semibold px-3 rounded-3 d-inline-flex align-items-center justify-content-center" style="min-height: 42px;">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                  </a>
+                {% else %}
+                  <button type="button" id="liveClearBtn" class="btn btn-outline-secondary fw-semibold px-3 rounded-3 d-none" style="min-height: 42px;">
+                    <i class="bi bi-x-lg me-1"></i> Clear
+                  </button>
                 {% endif %}
               </div>
-              <button type="submit" class="btn btn-primary fw-bold px-3 rounded-3" style="background-color: #0284c7; border-color: #0284c7;">
-                Find
-              </button>
-              {% if search_query or status_filter %}
-                <a href="{% url 'user_orders' %}" class="btn btn-outline-secondary fw-semibold px-3 rounded-3">Reset</a>
-              {% endif %}
-            </form>
+            </div>
           </div>
 
-          <div class="col-12 col-lg-6">
-            <div class="d-flex flex-wrap align-items-center justify-content-lg-end gap-2">
-              <a href="{% url 'user_orders' %}{% if search_query %}?q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+          <!-- Status Quick-Filter Pills -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 mt-3 border-top">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="small fw-bold text-muted me-1">Status:</span>
+              <a href="{% url 'user_orders' %}{% if search_query or date_filter %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if search_query and date_filter %}&{% endif %}{% if date_filter %}date={{ date_filter|urlencode }}{% endif %}{% endif %}" class="btn filter-pill-btn {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">
                 All ({{ total_orders }})
               </a>
-              <a href="{% url 'user_orders' %}?status=Confirmed{% if search_query %}&q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Confirmed' %}btn-success{% else %}btn-outline-success{% endif %}">
+              <a href="{% url 'user_orders' %}?status=Confirmed{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if date_filter %}&date={{ date_filter|urlencode }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Confirmed' %}btn-success{% else %}btn-outline-success{% endif %}">
                 <i class="bi bi-check-circle me-1"></i>Confirmed
               </a>
-              <a href="{% url 'user_orders' %}?status=Active{% if search_query %}&q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Active' %}btn-info text-dark{% else %}btn-outline-info{% endif %}">
+              <a href="{% url 'user_orders' %}?status=Active{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if date_filter %}&date={{ date_filter|urlencode }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Active' %}btn-info text-dark{% else %}btn-outline-info{% endif %}">
                 <i class="bi bi-lightning-charge me-1"></i>Active
               </a>
-              <a href="{% url 'user_orders' %}?status=Pending{% if search_query %}&q={{ search_query }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Pending' %}btn-warning text-dark{% else %}btn-outline-warning{% endif %}">
+              <a href="{% url 'user_orders' %}?status=Pending{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if date_filter %}&date={{ date_filter|urlencode }}{% endif %}" class="btn filter-pill-btn {% if status_filter == 'Pending' %}btn-warning text-dark{% else %}btn-outline-warning{% endif %}">
                 <i class="bi bi-clock me-1"></i>Pending ({{ pending_orders_count }})
               </a>
             </div>
+
+            {% if search_query or date_filter or status_filter %}
+              <div class="small text-muted">
+                Active filters:
+                {% if search_query %}<span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Search: {{ search_query }}</span>{% endif %}
+                {% if date_filter %}<span class="badge bg-info-subtle text-dark border border-info-subtle rounded-pill">Date: {{ date_filter }}</span>{% endif %}
+                {% if status_filter %}<span class="badge bg-secondary-subtle text-dark border rounded-pill">Status: {{ status_filter }}</span>{% endif %}
+              </div>
+            {% endif %}
           </div>
-        </div>
+        </form>
       </div>
 
       {% if orders %}
-        <!-- DESKTOP & TABLET VIEW: Styled Responsive Orders Table (Hidden on xs/sm phones) -->
-        <div class="orders-panel-card d-none d-md-block">
-          <div class="card-header bg-white border-bottom p-3 p-lg-4 d-flex align-items-center justify-content-between">
-            <h5 class="fw-bold text-dark mb-0 fs-6">
-              <i class="bi bi-list-stars text-primary me-2"></i>Your Order History
-            </h5>
-            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-1 rounded-pill small fw-bold">
-              Showing {{ filtered_count }} Order{{ filtered_count|pluralize }}
-            </span>
+        <!-- Bootstrap Responsive Order History Panel -->
+        <div class="orders-panel-card">
+          <div class="card-header bg-white border-bottom p-3 p-lg-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h5 class="fw-bold text-dark mb-0 fs-6">
+                <i class="bi bi-table text-primary me-2"></i>Order History Table
+              </h5>
+              <small class="text-muted d-md-none" style="font-size: 11px;">
+                <i class="bi bi-arrow-left-right me-1"></i>Swipe horizontally to view all columns or switch to Cards
+              </small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-2 rounded-pill small fw-bold" id="ordersCountBadge">
+                Showing <span id="visibleOrdersCount">{{ filtered_count }}</span> Order{{ filtered_count|pluralize }}
+              </span>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Switch order history layout">
+                <button type="button" class="btn btn-outline-primary view-switch-btn active fw-semibold" id="btnTableView">
+                  <i class="bi bi-table me-1"></i>Table
+                </button>
+                <button type="button" class="btn btn-outline-primary view-switch-btn fw-semibold" id="btnCardsView">
+                  <i class="bi bi-grid me-1"></i>Cards
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 orders-table">
+          <!-- ORGANIZED BOOTSTRAP TABLE (Visible across Desktop, Tablet & Mobile with horizontal scroll) -->
+          <div id="ordersTableView" class="orders-table-wrap table-responsive">
+            <table class="table table-hover align-middle mb-0 orders-table" id="ordersHistoryTable">
               <thead>
                 <tr>
-                  <th class="ps-4">Order Reference</th>
-                  <th>Item / Plan Details</th>
-                  <th>Qty / Duration</th>
+                  <th class="ps-4">Order ID</th>
+                  <th>Product / Package Name</th>
+                  <th>Price</th>
+                  <th>Date</th>
                   <th>Payment Type</th>
-                  <th>Total Price</th>
-                  <th>Order Date</th>
                   <th>Status</th>
                   <th class="text-end pe-4">Receipt</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="ordersTableBody">
                 {% for ord in orders %}
-                  <tr>
+                  <tr
+                    class="order-filter-row"
+                    data-order-id="{{ ord.order_number|lower }}"
+                    data-item-name="{{ ord.display_name|lower }}"
+                    data-payment-type="{{ ord.payment_method|lower }}"
+                    data-order-date="{{ ord.booking_date|date:'Y-m-d' }}"
+                    data-product-date="{% if ord.product and ord.product.date %}{{ ord.product.date|date:'Y-m-d' }}{% else %}{{ ord.booking_date|date:'Y-m-d' }}{% endif %}"
+                  >
                     <td class="ps-4">
-                      <span class="fw-bold text-primary font-monospace">{{ ord.order_number }}</span>
+                      <span class="order-id-pill font-monospace">
+                        <i class="bi bi-hash"></i>{{ ord.order_number }}
+                      </span>
                     </td>
                     <td>
-                      <div class="d-flex align-items-center gap-2 mb-1">
+                      <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
                         {% if ord.product %}
-                          <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill" style="font-size: 10px;">Product Order</span>
+                          <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill" style="font-size: 10px;">
+                            <i class="bi bi-box-seam me-1"></i>Product
+                          </span>
                         {% else %}
-                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" style="font-size: 10px;">Gym Package</span>
+                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" style="font-size: 10px;">
+                            <i class="bi bi-award me-1"></i>Gym Package
+                          </span>
+                        {% endif %}
+                        {% if ord.package_duration %}
+                          <span class="badge bg-light text-secondary border rounded-pill" style="font-size: 10px;">{{ ord.package_duration }}</span>
                         {% endif %}
                       </div>
-                      <strong class="text-dark d-block">{{ ord.package_title }}</strong>
+                      <div class="order-item-title">{{ ord.display_name }}</div>
                     </td>
                     <td>
-                      <span class="badge bg-light text-dark border px-2 py-1 rounded-pill">
-                        {{ ord.package_duration }}
-                      </span>
+                      <span class="order-price-badge">₹{{ ord.package_price }}</span>
+                    </td>
+                    <td class="text-nowrap">
+                      <div class="fw-bold text-dark small">{{ ord.display_date|date:"M d, Y" }}</div>
+                      <small class="text-muted d-block" style="font-size: 11px;">Booked {{ ord.booking_date|date:"M d, h:i A" }}</small>
                     </td>
                     <td>
                       <span class="payment-chip">
-                        <i class="bi bi-credit-card-2-front text-primary"></i>{{ ord.payment_method }}
+                        {% if 'UPI' in ord.payment_method %}
+                          <i class="bi bi-qr-code-scan text-success"></i>
+                        {% elif 'Cash' in ord.payment_method %}
+                          <i class="bi bi-cash-coin text-warning"></i>
+                        {% else %}
+                          <i class="bi bi-credit-card-2-front text-primary"></i>
+                        {% endif %}
+                        {{ ord.payment_method }}
                       </span>
                     </td>
-                    <td>
-                      <span class="fw-black text-dark fs-6">₹{{ ord.package_price }}</span>
-                    </td>
-                    <td>
-                      <span class="text-muted small">{{ ord.booking_date|date:"M d, Y" }}</span>
-                      <small class="text-muted d-block" style="font-size: 11px;">{{ ord.booking_date|date:"h:i A" }}</small>
-                    </td>
-                    <td>
+                    <td class="text-nowrap">
                       {% if ord.status == 'Confirmed' or ord.status == 'Active' %}
                         <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-1 rounded-pill fw-bold">
                           <i class="bi bi-check-circle-fill me-1"></i>{{ ord.status }}
@@ -432,7 +609,7 @@
                         <span class="badge bg-secondary px-3 py-1 rounded-pill">{{ ord.status }}</span>
                       {% endif %}
                     </td>
-                    <td class="text-end pe-4">
+                    <td class="text-end pe-4 text-nowrap">
                       <a href="{% url 'user_order_detail' ord.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
                         <i class="bi bi-file-earmark-text me-1"></i> Receipt
                       </a>
@@ -442,70 +619,91 @@
               </tbody>
             </table>
           </div>
-        </div>
 
-        <!-- MOBILE VIEW: Dedicated Stacked Order Cards (< 768px) -->
-        <div class="d-md-none d-flex flex-column gap-3">
-          {% for ord in orders %}
-            <div class="mobile-order-card order-status-{{ ord.status|lower }}">
-              <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
-                <span class="fw-bold text-primary font-monospace small">{{ ord.order_number }}</span>
-                {% if ord.status == 'Confirmed' or ord.status == 'Active' %}
-                  <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1 rounded-pill fw-bold" style="font-size: 11px;">
-                    <i class="bi bi-check-circle-fill me-1"></i>{{ ord.status }}
-                  </span>
-                {% elif ord.status == 'Pending' %}
-                  <span class="badge bg-warning bg-opacity-15 text-dark border border-warning-subtle px-2 py-1 rounded-pill fw-bold" style="font-size: 11px;">
-                    <i class="bi bi-clock-history me-1"></i>Pending
-                  </span>
-                {% else %}
-                  <span class="badge bg-secondary px-2 py-1 rounded-pill" style="font-size: 11px;">{{ ord.status }}</span>
-                {% endif %}
-              </div>
+          <!-- OPTIONAL CARDS LAYOUT (Switchable via Table / Cards toggle) -->
+          <div id="ordersCardsView" class="p-3 p-md-4 d-none">
+            <div class="row g-3">
+              {% for ord in orders %}
+                <div
+                  class="col-12 col-md-6 order-filter-card"
+                  data-order-id="{{ ord.order_number|lower }}"
+                  data-item-name="{{ ord.display_name|lower }}"
+                  data-payment-type="{{ ord.payment_method|lower }}"
+                  data-order-date="{{ ord.booking_date|date:'Y-m-d' }}"
+                  data-product-date="{% if ord.product and ord.product.date %}{{ ord.product.date|date:'Y-m-d' }}{% else %}{{ ord.booking_date|date:'Y-m-d' }}{% endif %}"
+                >
+                  <div class="mobile-order-card h-100 order-status-{{ ord.status|lower }}">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
+                      <span class="order-id-pill font-monospace">{{ ord.order_number }}</span>
+                      {% if ord.status == 'Confirmed' or ord.status == 'Active' %}
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1 rounded-pill fw-bold" style="font-size: 11px;">
+                          <i class="bi bi-check-circle-fill me-1"></i>{{ ord.status }}
+                        </span>
+                      {% elif ord.status == 'Pending' %}
+                        <span class="badge bg-warning bg-opacity-15 text-dark border border-warning-subtle px-2 py-1 rounded-pill fw-bold" style="font-size: 11px;">
+                          <i class="bi bi-clock-history me-1"></i>Pending
+                        </span>
+                      {% else %}
+                        <span class="badge bg-secondary px-2 py-1 rounded-pill" style="font-size: 11px;">{{ ord.status }}</span>
+                      {% endif %}
+                    </div>
 
-              <div class="mb-2">
-                {% if ord.product %}
-                  <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill mb-1" style="font-size: 10px;">Product Order</span>
-                {% else %}
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill mb-1" style="font-size: 10px;">Gym Package</span>
-                {% endif %}
-                <h6 class="fw-black text-dark mb-1">{{ ord.package_title }}</h6>
-              </div>
+                    <div class="mb-2">
+                      {% if ord.product %}
+                        <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill mb-1" style="font-size: 10px;">Product</span>
+                      {% else %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill mb-1" style="font-size: 10px;">Gym Package</span>
+                      {% endif %}
+                      <h6 class="fw-black text-dark mb-1">{{ ord.display_name }}</h6>
+                    </div>
 
-              <div class="row g-2 small text-muted mb-3">
-                <div class="col-6">
-                  <span class="d-block" style="font-size: 11px;">Qty / Plan</span>
-                  <strong class="text-dark">{{ ord.package_duration }}</strong>
-                </div>
-                <div class="col-6 text-end">
-                  <span class="d-block" style="font-size: 11px;">Order Date</span>
-                  <strong class="text-dark">{{ ord.booking_date|date:"M d, Y" }}</strong>
-                </div>
-                <div class="col-12 mt-2">
-                  <span class="payment-chip">
-                    <i class="bi bi-credit-card text-primary"></i>{{ ord.payment_method }}
-                  </span>
-                </div>
-              </div>
+                    <div class="row g-2 small text-muted mb-3">
+                      <div class="col-6">
+                        <span class="d-block" style="font-size: 11px;">Qty / Plan</span>
+                        <strong class="text-dark">{{ ord.package_duration }}</strong>
+                      </div>
+                      <div class="col-6 text-end">
+                        <span class="d-block" style="font-size: 11px;">Order Date</span>
+                        <strong class="text-dark">{{ ord.display_date|date:"M d, Y" }}</strong>
+                      </div>
+                      <div class="col-12 mt-2">
+                        <span class="payment-chip">
+                          <i class="bi bi-credit-card text-primary"></i>{{ ord.payment_method }}
+                        </span>
+                      </div>
+                    </div>
 
-              <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-                <div>
-                  <small class="text-muted d-block" style="font-size: 10.5px;">Total Price</small>
-                  <span class="fs-5 fw-black text-primary">₹{{ ord.package_price }}</span>
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                      <div>
+                        <small class="text-muted d-block" style="font-size: 10.5px;">Price</small>
+                        <span class="fs-5 fw-black text-primary">₹{{ ord.package_price }}</span>
+                      </div>
+                      <a href="{% url 'user_order_detail' ord.id %}" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm" style="background-color: #0284c7; border-color: #0284c7;">
+                        <i class="bi bi-file-earmark-text me-1"></i> View Receipt
+                      </a>
+                    </div>
+                  </div>
                 </div>
-                <a href="{% url 'user_order_detail' ord.id %}" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm" style="background-color: #0284c7; border-color: #0284c7;">
-                  <i class="bi bi-file-earmark-text me-1"></i> View Receipt
-                </a>
-              </div>
+              {% endfor %}
             </div>
-          {% endfor %}
+          </div>
+
+          <!-- Live Client-Side Empty State -->
+          <div id="noLiveOrdersAlert" class="p-5 text-center d-none border-top">
+            <i class="bi bi-search fs-1 text-primary opacity-50 d-block mb-2"></i>
+            <h6 class="fw-bold text-dark mb-1">No Orders Match This Order ID or Date</h6>
+            <p class="text-muted small mb-3">Clear the search box or select another date to view all your orders.</p>
+            <button type="button" id="resetLiveFilterBtn" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold">
+              Clear Search &amp; Date
+            </button>
+          </div>
         </div>
       {% else %}
-        <!-- No Filtered Matches -->
+        <!-- No Server-Filtered Matches -->
         <div class="orders-panel-card p-5 text-center">
           <i class="bi bi-search fs-1 text-primary opacity-50 d-block mb-2"></i>
           <h5 class="fw-bold text-dark mb-1">No Matching Orders Found</h5>
-          <p class="text-muted small mb-3">Try clearing your search filter or status selection.</p>
+          <p class="text-muted small mb-3">No orders matched your selected date, Order ID, or status filter.</p>
           <a href="{% url 'user_orders' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold">
             Show All Orders ({{ total_orders }})
           </a>
@@ -539,4 +737,112 @@
   {% include 'includes/user_footer.html' %}
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('orderSearchInput');
+    const dateInput = document.getElementById('orderDateFilter');
+    const liveClearBtn = document.getElementById('liveClearBtn');
+    const resetLiveFilterBtn = document.getElementById('resetLiveFilterBtn');
+    const tableRows = document.querySelectorAll('.order-filter-row');
+    const cardItems = document.querySelectorAll('.order-filter-card');
+    const visibleCountEl = document.getElementById('visibleOrdersCount');
+    const noLiveAlert = document.getElementById('noLiveOrdersAlert');
+    const tableView = document.getElementById('ordersTableView');
+    const cardsView = document.getElementById('ordersCardsView');
+    const btnTableView = document.getElementById('btnTableView');
+    const btnCardsView = document.getElementById('btnCardsView');
+
+    // View mode switcher (Table View vs Cards View)
+    if (btnTableView && btnCardsView && tableView && cardsView) {
+      btnTableView.addEventListener('click', function () {
+        tableView.classList.remove('d-none');
+        cardsView.classList.add('d-none');
+        btnTableView.classList.add('active');
+        btnCardsView.classList.remove('active');
+      });
+      btnCardsView.addEventListener('click', function () {
+        cardsView.classList.remove('d-none');
+        tableView.classList.add('d-none');
+        btnCardsView.classList.add('active');
+        btnTableView.classList.remove('active');
+      });
+    }
+
+    // Live instant filtering by Order ID / keyword or Date on currently loaded rows
+    function applyLiveOrderFilter() {
+      if (!tableRows.length) return;
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      const d = (dateInput ? dateInput.value : '').trim();
+
+      if (liveClearBtn) {
+        if (q || d) liveClearBtn.classList.remove('d-none');
+        else liveClearBtn.classList.add('d-none');
+      }
+
+      let visibleCount = 0;
+
+      function matches(el) {
+        const orderId = el.dataset.orderId || '';
+        const itemName = el.dataset.itemName || '';
+        const payType = el.dataset.paymentType || '';
+        const orderDate = el.dataset.orderDate || '';
+        const prodDate = el.dataset.productDate || '';
+
+        const matchQ = !q ||
+          orderId.includes(q) ||
+          itemName.includes(q) ||
+          payType.includes(q) ||
+          orderDate.includes(q) ||
+          prodDate.includes(q);
+        const matchD = !d || orderDate === d || prodDate === d;
+        return matchQ && matchD;
+      }
+
+      tableRows.forEach(function (row) {
+        const ok = matches(row);
+        row.classList.toggle('d-none', !ok);
+        if (ok) visibleCount++;
+      });
+
+      cardItems.forEach(function (card) {
+        card.classList.toggle('d-none', !matches(card));
+      });
+
+      if (visibleCountEl) {
+        visibleCountEl.textContent = visibleCount;
+      }
+      if (noLiveAlert) {
+        noLiveAlert.classList.toggle('d-none', visibleCount > 0);
+      }
+    }
+
+    // Only live-filter on typing/picking when server didn't already narrow down to 0 rows
+    if (searchInput && tableRows.length) {
+      searchInput.addEventListener('input', applyLiveOrderFilter);
+    }
+    if (dateInput && tableRows.length) {
+      dateInput.addEventListener('change', applyLiveOrderFilter);
+    }
+
+    function clearLiveInputs() {
+      if (searchInput) searchInput.value = '';
+      if (dateInput) dateInput.value = '';
+      applyLiveOrderFilter();
+    }
+
+    if (liveClearBtn) liveClearBtn.addEventListener('click', clearLiveInputs);
+    if (resetLiveFilterBtn) {
+      resetLiveFilterBtn.addEventListener('click', function () {
+        if ('{{ search_query|escapejs }}' || '{{ date_filter|escapejs }}' || '{{ status_filter|escapejs }}') {
+          window.location.href = "{% url 'user_orders' %}";
+        } else {
+          clearLiveInputs();
+        }
+      });
+    }
+  });
+</script>
 {% endblock %}

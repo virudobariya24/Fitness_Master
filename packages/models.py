@@ -278,6 +278,22 @@ class Order(models.Model):
     def order_type(self):
         return 'Product Order' if self.product_id and not self.package_id else 'Package Membership'
 
+    @property
+    def display_name(self):
+        if self.package_title:
+            return self.package_title
+        if self.product_id and self.product:
+            return self.product.name
+        if self.package_id and self.package:
+            return self.package.title
+        return "Fitness Order"
+
+    @property
+    def display_date(self):
+        if self.product_id and self.product and self.product.date:
+            return self.product.date
+        return timezone.localtime(self.booking_date).date() if self.booking_date else None
+
     def __str__(self):
         return f"Order #{self.order_number} - {self.user.username} ({self.package_title})"
 
